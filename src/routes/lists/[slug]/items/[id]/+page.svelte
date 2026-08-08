@@ -74,7 +74,7 @@ let { data, form } = $props();
 				<textarea name="notes">{data.item.notes ?? ''}</textarea>
 			</label>
 
-			<label class="inline-actions">
+			<label class="checkbox-label">
 				<input type="checkbox" name="purchased" checked={Boolean(data.item.purchased)} />
 				<span>Mark as purchased (hidden from published site)</span>
 			</label>

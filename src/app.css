@@ -102,7 +102,7 @@ button {
   font: inherit;
 }
 
-input,
+input:not([type="checkbox"]):not([type="radio"]),
 textarea,
 select {
   width: 100%;
@@ -111,6 +111,38 @@ select {
   padding: 0.75rem 0.85rem;
   background: var(--surface);
   color: var(--ink);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+  background: var(--surface);
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+input[type="radio"] {
+  border-radius: 999px;
+}
+
+label.checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  width: fit-content;
+  max-width: 100%;
+  cursor: pointer;
+}
+
+label.checkbox-label span {
+  color: var(--ink);
+  line-height: 1.4;
 }
 
 textarea {
