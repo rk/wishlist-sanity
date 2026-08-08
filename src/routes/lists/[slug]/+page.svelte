@@ -1,7 +1,7 @@
 <script lang="ts">
 import { enhance } from "$app/forms";
 import FtpPublishDialog from "$lib/components/FtpPublishDialog.svelte";
-import { buildItemSearchMatcher } from "$lib/item-search";
+import { itemMatchesQuery } from "$lib/item-search";
 import { displayPriceTier } from "$lib/pricing";
 import { startPublishStream } from "$lib/publish-client";
 import type { PublishDialogState } from "$lib/publish-stream";
@@ -14,9 +14,18 @@ let searchQuery = $state("");
 let addItemOpen = $state(false);
 let showAddItemPanel = $derived(addItemOpen || Boolean(form?.addError));
 let hasUrl = $derived(urlValue.trim().length > 0);
-let itemSearch = $derived(buildItemSearchMatcher(searchQuery));
 let visibleItems = $derived(
-  data.items.filter((item) => itemSearch(item.title)),
+  data.items.filter((item) =>
+    itemMatchesQuery(
+      {
+        title: item.title,
+        description: item.description,
+        notes: item.notes,
+        price: item.price,
+      },
+      searchQuery,
+    )
+  ),
 );
 let listFlash = $derived.by(() => {
   if (form?.listSaveSuccess) {
@@ -172,7 +181,7 @@ function closePublishDialog() {
 						class="list-search-input"
 						type="search"
 						bind:value={searchQuery}
-						placeholder="Filter by title"
+						placeholder="Filter title, tier:$$, NOT mug"
 					/>
 				</label>
 			</div>
