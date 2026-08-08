@@ -1,4 +1,6 @@
 import { error, fail, redirect } from "@sveltejs/kit";
+import { detectOllama } from "$lib/server/ai/detect";
+import { isOllamaEnabled } from "$lib/server/ai/config";
 import { crawlUrl } from "$lib/server/crawl";
 import {
   getItemById,
@@ -20,7 +22,17 @@ export const load: PageServerLoad = async ({ params }) => {
     throw error(404, "Item not found");
   }
 
-  return { list, item };
+  const ollama = await detectOllama();
+
+  return {
+    list,
+    item,
+    ollama: {
+      ...ollama,
+      enabled: isOllamaEnabled(),
+      ready: isOllamaEnabled() && ollama.available && ollama.modelPresent,
+    },
+  };
 };
 
 export const actions: Actions = {

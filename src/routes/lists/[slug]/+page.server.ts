@@ -1,5 +1,7 @@
 import { error, fail } from "@sveltejs/kit";
 import { validateAddItemForm } from "$lib/add-item";
+import { detectOllama } from "$lib/server/ai/detect";
+import { isOllamaEnabled } from "$lib/server/ai/config";
 import { crawlUrl, normalizeUrl } from "$lib/server/crawl";
 import {
   createItem,
@@ -19,9 +21,16 @@ export const load: PageServerLoad = async ({ params }) => {
     throw error(404, "List not found");
   }
 
+  const ollama = await detectOllama();
+
   return {
     list,
     items: listItemsForWishlist(list.id),
+    ollama: {
+      ...ollama,
+      enabled: isOllamaEnabled(),
+      ready: isOllamaEnabled() && ollama.available && ollama.modelPresent,
+    },
   };
 };
 

@@ -4,12 +4,15 @@
     "jsr:@std/assert@1": "1.0.19",
     "jsr:@std/internal@^1.0.12": "1.0.14",
     "npm:@sveltejs/adapter-auto@^7.0.1": "7.0.1_@sveltejs+kit@2.70.2__@sveltejs+vite-plugin-svelte@7.2.0___svelte@5.56.8___vite@8.2.0____@types+node@26.1.2___@types+node@26.1.2__svelte@5.56.8__typescript@6.0.3__vite@8.2.0___@types+node@26.1.2__@types+node@26.1.2_@types+node@26.1.2",
+    "npm:@sveltejs/kit@*": "2.70.2_@sveltejs+vite-plugin-svelte@7.2.0__svelte@5.56.8__vite@8.2.0___@types+node@26.1.2__@types+node@26.1.2_svelte@5.56.8_typescript@6.0.3_vite@8.2.0__@types+node@26.1.2_@types+node@26.1.2",
     "npm:@sveltejs/kit@^2.63.0": "2.70.2_@sveltejs+vite-plugin-svelte@7.2.0__svelte@5.56.8__vite@8.2.0___@types+node@26.1.2__@types+node@26.1.2_svelte@5.56.8_typescript@6.0.3_vite@8.2.0__@types+node@26.1.2_@types+node@26.1.2",
     "npm:@sveltejs/vite-plugin-svelte@^7.1.2": "7.2.0_svelte@5.56.8_vite@8.2.0__@types+node@26.1.2_@types+node@26.1.2",
     "npm:@types/node@^26.1.2": "26.1.2",
     "npm:basic-ftp@*": "6.0.2",
     "npm:basic-ftp@^6.0.2": "6.0.2",
     "npm:hono@4": "4.12.33",
+    "npm:ollama@0.6": "0.6.3",
+    "npm:ollama@~0.6.3": "0.6.3",
     "npm:svelte-check@*": "4.7.4_svelte@5.56.8_typescript@6.0.3",
     "npm:svelte-check@^4.6.0": "4.7.4_svelte@5.56.8_typescript@6.0.3",
     "npm:svelte@^5.56.1": "5.56.8",
@@ -410,6 +413,12 @@
     "obug@2.1.4": {
       "integrity": "sha512-4a+OsYv9UktOJKE+l1A4OufDgdRF9PifWj+tJnHURo/P+WOxpG4GzUFL9qCalmWauao6ogiG+QvnCovwPoyAWA=="
     },
+    "ollama@0.6.3": {
+      "integrity": "sha512-KEWEhIqE5wtfzEIZbDCLH51VFZ6Z3ZSa6sIOg/E/tBV8S51flyqBOXi+bRxlOYKDf8i327zG9eSTb8IJxvm3Zg==",
+      "dependencies": [
+        "whatwg-fetch"
+      ]
+    },
     "picocolors@1.1.1": {
       "integrity": "sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA=="
     },
@@ -554,6 +563,9 @@
         "vite"
       ]
     },
+    "whatwg-fetch@3.6.20": {
+      "integrity": "sha512-EqhiFU6daOA8kpjOWTL0olhVOF3i7OrFzSYiGsEMB8GcXS+RrzauAERX65xMeNWVqxA6HXH2m69Z9LaKKdisfg=="
+    },
     "zimmerframe@1.1.4": {
       "integrity": "sha512-B58NGBEoc8Y9MWWCQGl/gq9xBCe4IiKM0a2x7GZdQKOW5Exr8S1W24J6OgM1njK8xCRGvAJIL/MxXHf6SkmQKQ=="
     }
@@ -561,7 +573,8 @@
   "workspace": {
     "dependencies": [
       "jsr:@std/assert@1",
-      "npm:hono@4"
+      "npm:hono@4",
+      "npm:ollama@0.6"
     ],
     "packageJson": {
       "dependencies": [
@@ -571,6 +584,7 @@
         "npm:@types/node@^26.1.2",
         "npm:basic-ftp@^6.0.2",
         "npm:hono@4",
+        "npm:ollama@~0.6.3",
         "npm:svelte-check@^4.6.0",
         "npm:svelte@^5.56.1",
         "npm:typescript@^6.0.3",

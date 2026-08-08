@@ -1,5 +1,6 @@
 <script lang="ts">
 import { enhance } from "$app/forms";
+import AiInstructionPanel from "$lib/components/AiInstructionPanel.svelte";
 import FtpPublishDialog from "$lib/components/FtpPublishDialog.svelte";
 import { itemMatchesQuery } from "$lib/item-search";
 import { displayPriceTier } from "$lib/pricing";
@@ -169,6 +170,8 @@ function closePublishDialog() {
 		</div>
 	{/if}
 </section>
+
+<AiInstructionPanel listSlug={data.list.slug} ready={data.ollama.ready} />
 
 <section class="panel stack">
 	<div class="list-items-header">

@@ -74,6 +74,44 @@ function closePublishDialog() {
 </section>
 
 <section class="panel stack">
+  <h2>Local AI (Ollama)</h2>
+  <p class="muted">
+    Optional local LLM for quick list instructions and description improvements. Requires
+    <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer">Ollama</a>
+    and the configured model below.
+  </p>
+
+  <dl class="setup-grid">
+    <div>
+      <dt>Host</dt>
+      <dd><code>{data.ollama.host}</code></dd>
+    </div>
+    <div>
+      <dt>Model</dt>
+      <dd><code>{data.ollama.model}</code></dd>
+    </div>
+    <div>
+      <dt>Status</dt>
+      <dd>
+        {#if !data.ollama.enabled}
+          <span class="muted">Disabled (<code>OLLAMA_ENABLED=false</code>)</span>
+        {:else if data.ollama.ready}
+          <span class="flash">Ready</span>
+        {:else if !data.ollama.available}
+          <span class="flash error">Not running — start Ollama</span>
+        {:else}
+          <span class="flash error">Run <code>ollama pull {data.ollama.model}</code></span>
+        {/if}
+      </dd>
+    </div>
+  </dl>
+
+  <p class="muted">
+    Use <code>deno task ai:check</code> from the project root to verify connectivity and model install.
+  </p>
+</section>
+
+<section class="panel stack">
   <h2>Browser extension import</h2>
   <p class="muted">
     Bulk import from Amazon wishlists and Shop.app Saved uses the Chrome MV3 extension in

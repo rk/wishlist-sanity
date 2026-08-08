@@ -1,7 +1,30 @@
 <script lang="ts">
 import { enhance } from "$app/forms";
+import { improveDescription } from "$lib/ai-client";
 
 let { data, form } = $props();
+let descriptionValue = $state("");
+let improving = $state(false);
+let improveError = $state<string | null>(null);
+
+$effect(() => {
+  descriptionValue = data.item.description ?? "";
+});
+
+async function improveDescriptionText() {
+  if (!data.ollama.ready || improving) return;
+
+  improving = true;
+  improveError = null;
+
+  try {
+    descriptionValue = await improveDescription(data.item.id);
+  } catch (error) {
+    improveError = error instanceof Error ? error.message : "Could not improve description.";
+  } finally {
+    improving = false;
+  }
+}
 </script>
 
 <section class="panel stack">
@@ -19,6 +42,9 @@ let { data, form } = $props();
 	{/if}
 	{#if form?.refreshError}
 		<p class="flash error">{form.refreshError}</p>
+	{/if}
+	{#if improveError}
+		<p class="flash error">{improveError}</p>
 	{/if}
 
 	<form method="POST" action="?/save" use:enhance>
@@ -51,7 +77,23 @@ let { data, form } = $props();
 
 			<label>
 				Description
-				<textarea name="description">{data.item.description ?? ''}</textarea>
+				<textarea name="description" bind:value={descriptionValue}></textarea>
+				{#if data.item.image_url}
+					<img class="item-preview-image" src={data.item.image_url} alt="" />
+				{/if}
+				<div class="inline-actions">
+					<button
+						type="button"
+						class="secondary"
+						onclick={improveDescriptionText}
+						disabled={!data.ollama.ready || improving}
+					>
+						{improving ? "Improving…" : "Improve description"}
+					</button>
+					{#if !data.ollama.ready}
+						<span class="muted">Ollama unavailable — see home page setup.</span>
+					{/if}
+				</div>
 			</label>
 
 			<label>
@@ -92,3 +134,13 @@ let { data, form } = $props();
 		</div>
 	</form>
 </section>
+
+<style>
+  .item-preview-image {
+    display: block;
+    margin-top: 0.75rem;
+    max-width: 12rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--line);
+  }
+</style>
