@@ -19,8 +19,8 @@ function rewritePreviewHtml(html: string): string {
     .replaceAll('src="./', `src="${PREVIEW_BASE}/`);
 }
 
-export function servePreviewAsset(relativePath: string): Response {
-  buildStaticSite();
+export async function servePreviewAsset(relativePath: string): Promise<Response> {
+  await buildStaticSite();
 
   const safePath = relativePath.replace(/^\/+/, "") || "index.html";
   if (safePath.includes("..")) {

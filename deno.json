@@ -1,15 +1,20 @@
 {
   "nodeModulesDir": "auto",
   "unstable": ["fmt-component"],
+  "compilerOptions": {
+    "jsx": "precompile",
+    "jsxImportSource": "hono/jsx"
+  },
   "imports": {
+    "hono": "npm:hono@^4",
     "$lib/": "./src/lib/"
   },
   "tasks": {
     "dev": "deno run -A --env npm:vite dev",
     "build": "deno run -A npm:vite build",
     "preview": "deno run -A npm:vite preview",
-    "publish": "deno run -A --env scripts/publish.ts",
-    "publish:build": "deno run -A scripts/publish-build.ts",
+    "publish": "deno run -A --env --sloppy-imports scripts/publish.ts",
+    "publish:build": "deno run -A --sloppy-imports scripts/publish-build.ts",
     "fmt": "deno fmt",
     "fmt:check": "deno fmt --check",
     "lint": "deno lint",
@@ -19,7 +24,7 @@
     "exclude": ["node_modules", ".svelte-kit", "build", "dist"]
   },
   "lint": {
-    "include": ["src/**/*.{ts,js}", "scripts/**/*.ts"],
+    "include": ["src/**/*.{ts,tsx,js}", "scripts/**/*.ts"],
     "exclude": ["node_modules", ".svelte-kit", "build", "dist"],
     "rules": {
       "tags": ["recommended"]

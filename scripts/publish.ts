@@ -1,7 +1,7 @@
 import { buildStaticSite } from "../src/lib/server/publish/build.ts";
 import { publishSite } from "../src/lib/server/publish/ftp.ts";
 
-const build = buildStaticSite();
+const build = await buildStaticSite();
 console.log(`Built ${build.itemCount} items to ${build.outputDir}`);
 
 const upload = await publishSite(build.outputDir);

@@ -11,8 +11,11 @@
     "sourceMap": true,
     "strict": true,
     "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "jsxImportSource": "hono/jsx",
     "types": ["node"]
-  }
+  },
+  "exclude": ["src/lib/server/publish/site/assets/**"]
   // Path aliases are handled by https://svelte.dev/docs/kit/configuration#alias
   // except $lib which is handled by https://svelte.dev/docs/kit/configuration#files
   //

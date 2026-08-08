@@ -3,6 +3,11 @@ import { sveltekit } from "@sveltejs/kit/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
+  oxc: {
+    jsx: {
+      importSource: "hono/jsx",
+    },
+  },
   plugins: [
     sveltekit({
       compilerOptions: {

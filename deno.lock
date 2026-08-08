@@ -6,6 +6,7 @@
     "npm:@sveltejs/vite-plugin-svelte@^7.1.2": "7.2.0_svelte@5.56.8_vite@8.2.0__@types+node@26.1.2_@types+node@26.1.2",
     "npm:@types/node@^26.1.2": "26.1.2",
     "npm:basic-ftp@^6.0.2": "6.0.2",
+    "npm:hono@4": "4.12.33",
     "npm:svelte-check@*": "4.7.4_svelte@5.56.8_typescript@6.0.3",
     "npm:svelte-check@^4.6.0": "4.7.4_svelte@5.56.8_typescript@6.0.3",
     "npm:svelte@^5.56.1": "5.56.8",
@@ -287,6 +288,9 @@
       "os": ["darwin"],
       "scripts": true
     },
+    "hono@4.12.33": {
+      "integrity": "sha512-+SwvkaiJtxsiPjhy9LivY/1m7UsNqCJetM1BrZl9A5DkQhlbHQDU730mMiDPWjnoCYOM8Chf3WrCJw27kNTPFQ=="
+    },
     "is-reference@3.0.3": {
       "integrity": "sha512-ixkJoqQvAP88E6wLydLGGqCJsrFUnqoH6HnaczB8XmDH1oaWU+xxdptvikTgaEhtZ53Ky6YXiBuUI2WXLMCwjw==",
       "dependencies": [
@@ -541,6 +545,9 @@
     }
   },
   "workspace": {
+    "dependencies": [
+      "npm:hono@4"
+    ],
     "packageJson": {
       "dependencies": [
         "npm:@sveltejs/adapter-auto@^7.0.1",
@@ -548,6 +555,7 @@
         "npm:@sveltejs/vite-plugin-svelte@^7.1.2",
         "npm:@types/node@^26.1.2",
         "npm:basic-ftp@^6.0.2",
+        "npm:hono@4",
         "npm:svelte-check@^4.6.0",
         "npm:svelte@^5.56.1",
         "npm:typescript@^6.0.3",

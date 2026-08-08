@@ -22,7 +22,7 @@ export async function publishWishlists(
   try {
     const { buildStaticSite } = await import("$lib/server/publish/build");
     log("Building static site...");
-    const build = buildStaticSite();
+    const build = await buildStaticSite();
     log(`Built ${build.itemCount} item(s) → ${build.outputDir}`);
 
     const { publishSite } = await import("$lib/server/publish/ftp");
