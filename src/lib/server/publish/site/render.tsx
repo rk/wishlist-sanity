@@ -5,6 +5,7 @@ import { WishlistPage } from "./components/WishlistPage";
 export async function renderWishlistPage(props: {
   lists: Wishlist[];
   items: WishlistItemWithList[];
+  builtAt: string;
 }): Promise<string> {
   const app = new Hono();
   app.get("/", (c) => c.html(<WishlistPage {...props} />));

@@ -21,6 +21,7 @@ export interface WishlistItem {
   notes: string | null;
   weight: number;
   purchased: number;
+  purchased_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -58,4 +59,11 @@ export interface PublishStatus {
   ok: boolean;
   summary: string;
   lines: string[];
+}
+
+export interface SyncPurchasesResult {
+  ok: boolean;
+  updated: number;
+  skipped: number;
+  errors: string[];
 }

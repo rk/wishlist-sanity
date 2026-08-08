@@ -1,8 +1,8 @@
-import { readdirSync } from "node:fs";
-import { join, relative } from "node:path";
+import { mkdirSync, readdirSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
 import { getEnv } from "$lib/server/env";
 import type { PublishStatus } from "$lib/types";
-import { Client } from "basic-ftp";
+import { Client, FTPError } from "basic-ftp";
 
 export interface FtpConfig {
   host: string;
@@ -87,11 +87,10 @@ function walkFiles(dir: string): string[] {
   return files;
 }
 
-async function uploadDirectory(
-  localDir: string,
+async function connectFtp(
   config: FtpConfig,
   log: (line: string) => void,
-): Promise<number> {
+): Promise<Client> {
   const client = new Client();
   client.ftp.verbose = false;
 
@@ -112,6 +111,75 @@ async function uploadDirectory(
   await client.cd(config.remotePath);
   log(`Remote cwd: ${config.remotePath}`);
 
+  return client;
+}
+
+function isMissingRemoteFileError(error: unknown): boolean {
+  if (error instanceof FTPError && error.code === 550) return true;
+
+  if (error instanceof Error) {
+    const message = error.message.toLowerCase();
+    return message.includes("can't check for file existence") ||
+      message.includes("not found") ||
+      message.includes("no such file");
+  }
+
+  return false;
+}
+
+async function downloadWithClient(
+  client: Client,
+  remoteName: string,
+  localPath: string,
+  log: (line: string) => void,
+): Promise<boolean> {
+  mkdirSync(dirname(localPath), { recursive: true });
+
+  try {
+    await client.downloadTo(localPath, remoteName);
+    log(`Downloaded ${remoteName} → ${localPath}`);
+    return true;
+  } catch (error) {
+    if (isMissingRemoteFileError(error)) {
+      log(`Remote file not found: ${remoteName}`);
+      return false;
+    }
+    throw error;
+  }
+}
+
+export async function downloadRemoteFile(
+  remoteName: string,
+  localPath: string,
+  onLog?: (line: string) => void,
+  existingClient?: Client,
+): Promise<boolean> {
+  const log = onLog ?? (() => {});
+
+  if (existingClient) {
+    return downloadWithClient(existingClient, remoteName, localPath, log);
+  }
+
+  const config = loadFtpConfig();
+  log(
+    `Downloading ${remoteName} from ${config.host}${config.remotePath}...`,
+  );
+
+  const client = await connectFtp(config, log);
+
+  try {
+    return await downloadWithClient(client, remoteName, localPath, log);
+  } finally {
+    await client.close();
+    log("FTP connection closed.");
+  }
+}
+
+async function uploadDirectoryWithClient(
+  client: Client,
+  localDir: string,
+  log: (line: string) => void,
+): Promise<number> {
   const files = walkFiles(localDir);
   log(`Uploading ${files.length} file(s) from ${localDir}...`);
 
@@ -126,14 +194,55 @@ async function uploadDirectory(
     log(`  ↑ ${remoteRelative}`);
   }
 
-  await client.close();
-  log("FTP connection closed.");
   return files.length;
+}
+
+async function uploadDirectory(
+  localDir: string,
+  config: FtpConfig,
+  log: (line: string) => void,
+  existingClient?: Client,
+): Promise<number> {
+  if (existingClient) {
+    return uploadDirectoryWithClient(existingClient, localDir, log);
+  }
+
+  const client = await connectFtp(config, log);
+
+  try {
+    return await uploadDirectoryWithClient(client, localDir, log);
+  } finally {
+    await client.close();
+    log("FTP connection closed.");
+  }
+}
+
+export async function withFtpConnection<T>(
+  log: (line: string) => void,
+  fn: (client: Client, config: FtpConfig) => Promise<T>,
+): Promise<T> {
+  log("=== FTP ===");
+  auditFtpEnv(log);
+
+  const config = loadFtpConfig();
+  log(
+    `Using FTP_HOST=${config.host}, FTP_PORT=${config.port}, FTP_REMOTE_PATH=${config.remotePath}`,
+  );
+
+  const client = await connectFtp(config, log);
+
+  try {
+    return await fn(client, config);
+  } finally {
+    await client.close();
+    log("FTP connection closed.");
+  }
 }
 
 export async function publishSite(
   localDir: string,
   onLog?: (line: string) => void,
+  existingClient?: Client,
 ): Promise<{ uploadedFiles: number; status: PublishStatus }> {
   const lines: string[] = [];
   const log = (line: string) => {
@@ -141,16 +250,27 @@ export async function publishSite(
     onLog?.(line);
   };
 
-  log("=== FTP upload ===");
-  auditFtpEnv(log);
+  if (!existingClient) {
+    log("=== FTP upload ===");
+    auditFtpEnv(log);
+  } else {
+    log("=== FTP upload ===");
+  }
 
   try {
     const config = loadFtpConfig();
-    log(
-      `Using FTP_HOST=${config.host}, FTP_PORT=${config.port}, FTP_REMOTE_PATH=${config.remotePath}`,
-    );
+    if (!existingClient) {
+      log(
+        `Using FTP_HOST=${config.host}, FTP_PORT=${config.port}, FTP_REMOTE_PATH=${config.remotePath}`,
+      );
+    }
 
-    const uploadedFiles = await uploadDirectory(localDir, config, log);
+    const uploadedFiles = await uploadDirectory(
+      localDir,
+      config,
+      log,
+      existingClient,
+    );
     const summary = `Uploaded ${uploadedFiles} file(s) to ${config.host}${config.remotePath}`;
 
     return {

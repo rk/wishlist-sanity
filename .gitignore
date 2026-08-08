@@ -16,6 +16,7 @@ node_modules
 /data/*.db
 /data/*.db-wal
 /data/*.db-shm
+/data/purchases.remote.jsonl
 
 # OS
 .DS_Store

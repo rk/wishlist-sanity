@@ -45,6 +45,11 @@ body {
 	color: var(--muted);
 }
 
+.hero-meta {
+	margin-top: 0.75rem !important;
+	font-size: 0.92rem;
+}
+
 .filters {
 	display: grid;
 	gap: 1rem;
@@ -124,12 +129,49 @@ body {
 	color: var(--muted);
 }
 
+.item-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	align-items: center;
+	margin-top: 0.75rem;
+}
+
 .item-link {
 	display: inline-flex;
-	margin-top: 0.75rem;
-	color: var(--accent);
+	align-items: center;
+	justify-content: center;
+	padding: 0.45rem 0.85rem;
+	border: 0;
+	border-radius: 999px;
+	background: var(--accent);
+	color: white;
 	font-weight: 700;
 	text-decoration: none;
+}
+
+.purchase-button {
+	display: inline-flex;
+	margin-left: auto;
+	padding: 0.45rem 0.85rem;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: transparent;
+	color: var(--ink);
+	font: inherit;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.purchase-button:disabled {
+	opacity: 0.7;
+	cursor: default;
+}
+
+.purchase-error {
+	margin: 0.35rem 0 0;
+	color: #8b2e2e;
+	font-size: 0.9rem;
 }
 
 .empty {

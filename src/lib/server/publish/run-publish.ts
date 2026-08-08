@@ -20,35 +20,56 @@ export async function publishWishlists(
   log("=== Publish ===");
 
   try {
+    const { withFtpConnection, publishSite } = await import(
+      "$lib/server/publish/ftp"
+    );
+    const { syncPurchases } = await import("$lib/server/publish/sync-purchases");
     const { buildStaticSite } = await import("$lib/server/publish/build");
-    log("Building static site...");
-    const build = await buildStaticSite();
-    log(`Built ${build.itemCount} item(s) → ${build.outputDir}`);
 
-    const { publishSite } = await import("$lib/server/publish/ftp");
-    const upload = await publishSite(build.outputDir, log);
+    return await withFtpConnection(log, async (client) => {
+      const sync = await syncPurchases(log, client);
+      if (!sync.ok) {
+        return {
+          ok: false,
+          message: sync.summary,
+          itemCount: 0,
+          uploadedFiles: 0,
+          status: {
+            ok: false,
+            summary: sync.summary,
+            lines,
+          },
+        };
+      }
 
-    const ok = upload.status.ok;
-    const message = ok
-      ? `Published ${build.itemCount} items (${upload.uploadedFiles} files uploaded).`
-      : upload.status.summary;
+      log("Building static site...");
+      const build = await buildStaticSite();
+      log(`Built ${build.itemCount} item(s) → ${build.outputDir}`);
 
-    if (ok) {
-      log("");
-      log(`SUCCESS: ${message}`);
-    }
+      const upload = await publishSite(build.outputDir, log, client);
 
-    return {
-      ok,
-      message,
-      itemCount: build.itemCount,
-      uploadedFiles: upload.uploadedFiles,
-      status: {
+      const ok = upload.status.ok;
+      const message = ok
+        ? `Published ${build.itemCount} items (${upload.uploadedFiles} files uploaded).`
+        : upload.status.summary;
+
+      if (ok) {
+        log("");
+        log(`SUCCESS: ${message}`);
+      }
+
+      return {
         ok,
-        summary: message,
-        lines,
-      },
-    };
+        message,
+        itemCount: build.itemCount,
+        uploadedFiles: upload.uploadedFiles,
+        status: {
+          ok,
+          summary: message,
+          lines,
+        },
+      };
+    });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Publish failed.";
     log(`ERROR: ${message}`);

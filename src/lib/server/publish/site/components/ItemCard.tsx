@@ -11,6 +11,7 @@ export const ItemCard: FC<{ item: WishlistItemWithList }> = ({ item }) => {
   return (
     <article
       class="item-card"
+      data-item-id={item.id}
       data-list={item.list_slug}
       data-tier={tier}
     >
@@ -43,9 +44,17 @@ export const ItemCard: FC<{ item: WishlistItemWithList }> = ({ item }) => {
               target="_blank"
               rel="noopener noreferrer"
             >
-              Open link
+              Open Link
             </a>
           )}
+          <button
+            type="button"
+            class="purchase-button"
+            data-item-id={String(item.id)}
+            data-item-title={item.title}
+          >
+            I Bought This
+          </button>
         </div>
       </div>
     </article>

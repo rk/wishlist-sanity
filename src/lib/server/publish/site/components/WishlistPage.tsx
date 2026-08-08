@@ -6,7 +6,8 @@ import { ItemCard } from "./ItemCard";
 export const WishlistPage: FC<{
   lists: Wishlist[];
   items: WishlistItemWithList[];
-}> = ({ lists, items }) => (
+  builtAt: string;
+}> = ({ lists, items, builtAt }) => (
   <html lang="en">
     <head>
       <meta charset="utf-8" />
@@ -20,6 +21,7 @@ export const WishlistPage: FC<{
         <header class="hero">
           <h1>Wishlist</h1>
           <p>Filter by list or price tier to find something faster.</p>
+          <p class="hero-meta">Last updated {builtAt}</p>
         </header>
 
         <FilterBar lists={lists} />
@@ -37,6 +39,7 @@ export const WishlistPage: FC<{
           : <p class="empty">Nothing published yet.</p>}
       </main>
       <script src="./filters.js"></script>
+      <script src="./purchase.js"></script>
     </body>
   </html>
 );

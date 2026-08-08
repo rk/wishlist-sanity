@@ -62,11 +62,32 @@ The public site includes:
 - **Filter by price tier** — `$`, `$$`, `$$$`, `$$$$`, or unpriced
 - Item cards with title, image, tier, outbound link (if any), how-to-buy text
   (if any), and notes
+- **I Bought This** on each card — posts to `purchase.php` on the live host
 
 Search engines are blocked:
 
 - `<meta name="robots" content="noindex, nofollow">` on every page
 - `robots.txt` with `Disallow: /`
+
+### Purchase tracking (live site + admin sync)
+
+The published site includes `purchase.php` (PHP **8.5+** required on the host). When a visitor
+clicks **I Bought This**, the handler appends one JSON line to `purchases.jsonl` on the server:
+
+```json
+{"purchased_at":"2026-08-08T12:34:56+00:00","ip":"203.0.113.4","item_id":42,"title":"LEGO set"}
+```
+
+That log stays on the remote host — it is **not** overwritten when you publish static files.
+
+In the admin app:
+
+- **Sync Purchases** (home page) downloads `purchases.jsonl` via FTP and marks matching items as
+  purchased locally, storing `purchased_at`
+- **Publish all lists** runs the same sync automatically before building/uploading, so the next
+  published site omits newly purchased items
+
+Anyone who can open the live site URL can mark items purchased (no auth token in v1).
 
 ### Data storage
 
@@ -108,8 +129,9 @@ deno task check      # Svelte/TS type check
 
 ## Publish
 
-From the admin UI, use **Preview site** to open the generated static site in a new tab, or **Publish
-all lists** on the home page / **Publish site** on a list page to build and upload via FTP.
+From the admin UI, use **Preview site** to open the generated static site in a new tab, **Sync
+Purchases** to pull remote purchase records from FTP, or **Publish all lists** on the home page /
+**Publish site** on a list page to sync, build, and upload via FTP.
 
 Or from the CLI (requires `.env`):
 

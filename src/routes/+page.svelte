@@ -131,11 +131,22 @@ function closePublishDialog() {
   <p class="muted">
 		Builds a filterable static site from all unpurchased items, blocks search engines, and uploads via
 		FTP using your `.env` settings. Preview opens the generated site in a new tab without uploading.
+		Publish syncs remote purchase records first. Visitors mark items on the live site with
+		<strong>I Bought This</strong> (requires PHP 8.5+ on the host).
 	</p>
+  {#if form?.syncSuccess}
+    <p class="flash">{form.syncSuccess}</p>
+  {/if}
+  {#if form?.syncError}
+    <p class="flash error">{form.syncError}</p>
+  {/if}
   <div class="inline-actions">
     <a class="button secondary" href="/preview" target="_blank" rel="noopener noreferrer">
       Preview site
     </a>
+    <form method="POST" action="?/syncPurchases" use:enhance>
+      <button type="submit" class="secondary">Sync Purchases</button>
+    </form>
     <button type="button" onclick={startPublish} disabled={publishState?.running}>
       {publishState?.running ? "Publishing…" : "Publish all lists"}
     </button>

@@ -158,7 +158,16 @@ function closePublishDialog() {
 								<span class="pill muted-pill">Unpriced</span>
 							{/if}
 						</td>
-						<td>{item.purchased ? 'Purchased' : 'Open'}</td>
+						<td>
+							{#if item.purchased}
+								Purchased
+								{#if item.purchased_at}
+									<p class="muted">{item.purchased_at}</p>
+								{/if}
+							{:else}
+								Open
+							{/if}
+						</td>
 						<td>
 							<div class="inline-actions">
 								<a class="button secondary" href="/lists/{data.list.slug}/items/{item.id}">Edit</a>

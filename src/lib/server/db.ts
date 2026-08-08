@@ -7,6 +7,7 @@ import type {
   CrawlResult,
   ImportItem,
   PriceTier,
+  SyncPurchasesResult,
   Wishlist,
   WishlistItem,
   WishlistItemWithList,
@@ -78,6 +79,10 @@ function migrate(database: DatabaseSync): void {
       "ALTER TABLE items ADD COLUMN weight INTEGER NOT NULL DEFAULT 0",
     );
   }
+
+  if (!hasColumn(database, "items", "purchased_at")) {
+    database.exec("ALTER TABLE items ADD COLUMN purchased_at TEXT");
+  }
 }
 
 function mapList(row: Record<string, unknown>): Wishlist {
@@ -104,6 +109,7 @@ function mapItem(row: Record<string, unknown>): WishlistItem {
     notes: (row.notes as string | null) ?? null,
     weight: row.weight == null ? 0 : Number(row.weight),
     purchased: row.purchased as number,
+    purchased_at: (row.purchased_at as string | null) ?? null,
     created_at: row.created_at as string,
     updated_at: row.updated_at as string,
   };
@@ -278,6 +284,11 @@ export function updateItem(
 				notes = ?,
 				weight = ?,
 				purchased = ?,
+				purchased_at = CASE
+					WHEN ? = 0 THEN NULL
+					WHEN ? = 1 AND purchased = 0 THEN datetime('now')
+					ELSE purchased_at
+				END,
 				updated_at = datetime('now')
 			WHERE id = ?
 		`)
@@ -291,6 +302,8 @@ export function updateItem(
       priceTier,
       input.notes ?? null,
       input.weight ?? 0,
+      input.purchased ? 1 : 0,
+      input.purchased ? 1 : 0,
       input.purchased ? 1 : 0,
       id,
     );
@@ -407,6 +420,48 @@ export function bulkCreateItems(
     } catch (error) {
       result.errors.push(
         `Failed to import "${title}": ${
+          error instanceof Error ? error.message : "unknown error"
+        }`,
+      );
+    }
+  }
+
+  return result;
+}
+
+export function markItemsPurchased(
+  updates: { itemId: number; purchasedAt: string }[],
+): SyncPurchasesResult {
+  const result: SyncPurchasesResult = {
+    ok: true,
+    updated: 0,
+    skipped: 0,
+    errors: [],
+  };
+
+  const update = getDb().prepare(`
+		UPDATE items SET
+			purchased = 1,
+			purchased_at = ?,
+			updated_at = datetime('now')
+		WHERE id = ?
+	`);
+
+  for (const { itemId, purchasedAt } of updates) {
+    const existing = getItemById(itemId);
+    if (!existing) {
+      result.skipped += 1;
+      result.errors.push(`Unknown item id ${itemId}`);
+      continue;
+    }
+
+    try {
+      update.run(purchasedAt, itemId);
+      result.updated += 1;
+    } catch (error) {
+      result.ok = false;
+      result.errors.push(
+        `Failed to update item ${itemId}: ${
           error instanceof Error ? error.message : "unknown error"
         }`,
       );

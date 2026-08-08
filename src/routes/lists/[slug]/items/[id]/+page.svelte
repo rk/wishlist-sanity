@@ -79,6 +79,10 @@ let { data, form } = $props();
 				<span>Mark as purchased (hidden from published site)</span>
 			</label>
 
+			{#if data.item.purchased_at}
+				<p class="muted">Purchased at: {data.item.purchased_at}</p>
+			{/if}
+
 			<div class="inline-actions">
 				<button type="submit">Save changes</button>
 				{#if data.item.url}

@@ -1,6 +1,7 @@
 import { fail } from "@sveltejs/kit";
 import { createWishlist, listWishlists } from "$lib/server/db";
 import { getEnv } from "$lib/server/env";
+import { syncPurchases } from "$lib/server/publish/sync-purchases";
 import { slugify } from "$lib/slug";
 import type { Actions, PageServerLoad } from "./$types";
 
@@ -41,5 +42,24 @@ export const actions: Actions = {
     }
 
     return { createSuccess: true };
+  },
+
+  syncPurchases: async () => {
+    try {
+      const result = await syncPurchases();
+      if (!result.ok) {
+        return fail(500, { syncError: result.summary });
+      }
+
+      return {
+        syncSuccess: result.summary,
+      };
+    } catch (error) {
+      return fail(500, {
+        syncError: error instanceof Error
+          ? error.message
+          : "Purchase sync failed.",
+      });
+    }
   },
 };

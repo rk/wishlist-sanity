@@ -19,10 +19,17 @@ export async function buildStaticSite(): Promise<
 
   mkdirSync(OUTPUT_DIR, { recursive: true });
 
-  const html = await renderWishlistPage({ lists, items });
+  const builtAt = new Date().toLocaleString("en-US", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+
+  const html = await renderWishlistPage({ lists, items, builtAt });
   writeFileSync(join(OUTPUT_DIR, "index.html"), html, "utf8");
   copyFileSync(join(ASSETS_DIR, "styles.css"), join(OUTPUT_DIR, "styles.css"));
   copyFileSync(join(ASSETS_DIR, "filters.js"), join(OUTPUT_DIR, "filters.js"));
+  copyFileSync(join(ASSETS_DIR, "purchase.js"), join(OUTPUT_DIR, "purchase.js"));
+  copyFileSync(join(ASSETS_DIR, "purchase.php"), join(OUTPUT_DIR, "purchase.php"));
   writeFileSync(
     join(OUTPUT_DIR, "robots.txt"),
     "User-agent: *\nDisallow: /\n",
