@@ -100,10 +100,13 @@ async function scanPage(tab) {
 
   const isSupported =
     tab.url?.includes("amazon.") ||
-    tab.url?.includes("shop.app");
+    tab.url?.includes("shop.app") ||
+    tab.url?.includes("etsy.com") ||
+    tab.url?.includes("drivethrurpg.com");
 
   if (!isSupported) {
-    pageInfo.textContent = "Open an Amazon wishlist or Shop.app Saved page";
+    pageInfo.textContent =
+      "Open an Amazon wishlist, Shop.app, Etsy, or DriveThruRPG page";
     itemCount.textContent = "0 items found";
     importBtn.disabled = true;
     return;
@@ -127,7 +130,11 @@ async function scanPage(tab) {
         ? "Single product page"
         : extracted.source === "shop"
           ? "Shop.app page"
-          : "Supported page";
+          : extracted.source === "etsy"
+            ? "Etsy page"
+            : extracted.source === "drivethrurpg"
+              ? "DriveThruRPG page"
+              : "Supported page";
 
   itemCount.textContent = `${extracted.items.length} item${extracted.items.length === 1 ? "" : "s"} found`;
   importBtn.disabled = extracted.items.length === 0 || listSelect.disabled || !listSelect.value;

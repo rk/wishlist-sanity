@@ -3,7 +3,7 @@ import {
   jsonResponse,
   optionsResponse,
 } from "$lib/server/import/cors";
-import { importItemsToList } from "$lib/server/import/service";
+import { importItemsToList, isValidSource } from "$lib/server/import/service";
 import type { ImportItem } from "$lib/types";
 
 export function OPTIONS({ request }: { request: Request }) {
@@ -28,7 +28,7 @@ export async function POST({
   }
 
   const items = Array.isArray(body.items) ? body.items : [];
-  const source = body.source === "shop" ? "shop" : "amazon";
+  const source = isValidSource(body.source) ? body.source : "amazon";
 
   const result = await importItemsToList(params.slug, items, source);
   if (result.errors.includes("List not found")) {

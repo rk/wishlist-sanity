@@ -42,10 +42,16 @@ function buildFallbackItem(url, title, source) {
   }
 
   const trimmedTitle = title?.trim() || normalized;
-  const externalId =
-    source === "shop"
-      ? normalized.match(/\/products\/(\d+)/)?.[1] || null
-      : normalized.match(/\/dp\/([A-Z0-9]{10})/)?.[1] || null;
+  let externalId = null;
+  if (source === "shop") {
+    externalId = normalized.match(/\/products\/(\d+)/)?.[1] || null;
+  } else if (source === "etsy") {
+    externalId = normalized.match(/\/listing\/(\d+)/)?.[1] || null;
+  } else if (source === "drivethrurpg") {
+    externalId = normalized.match(/\/product\/(\d+)/)?.[1] || null;
+  } else {
+    externalId = normalized.match(/\/dp\/([A-Z0-9]{10})/)?.[1] || null;
+  }
 
   return {
     title: trimmedTitle,

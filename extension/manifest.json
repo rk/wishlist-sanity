@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Wishlist Sanity Import",
   "version": "1.0.0",
-  "description": "Import Amazon wishlists and Shop Saved items into Wishlist Sanity",
+  "description": "Import Amazon wishlists, Shop Saved, Etsy listings, and DriveThruRPG products into Wishlist Sanity",
   "permissions": ["storage", "activeTab", "contextMenus"],
   "host_permissions": [
     "http://localhost:5173/*",
@@ -12,7 +12,9 @@
     "https://*.amazon.ca/*",
     "https://*.amazon.de/*",
     "https://*.amazon.fr/*",
-    "https://shop.app/*"
+    "https://shop.app/*",
+    "https://www.etsy.com/*",
+    "https://*.drivethrurpg.com/*"
   ],
   "background": {
     "service_worker": "service-worker.js",
@@ -53,6 +55,16 @@
     {
       "matches": ["https://shop.app/*"],
       "js": ["content/shop.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://www.etsy.com/*"],
+      "js": ["content/etsy.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://*.drivethrurpg.com/*"],
+      "js": ["content/drivethrurpg.js"],
       "run_at": "document_idle"
     }
   ]

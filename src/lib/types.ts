@@ -45,7 +45,7 @@ export interface ImportItem {
   how_to_buy: string | null;
   price: number | null;
   image_url: string | null;
-  source: "amazon" | "shop";
+  source: "amazon" | "shop" | "etsy" | "drivethrurpg";
   external_id: string | null;
 }
 

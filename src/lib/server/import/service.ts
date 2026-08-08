@@ -2,8 +2,13 @@ import { crawlUrl } from "$lib/server/crawl";
 import { bulkCreateItems, getWishlistBySlug } from "$lib/server/db";
 import type { BulkImportResult, ImportItem } from "$lib/types";
 
-function isValidSource(value: unknown): value is ImportItem["source"] {
-  return value === "amazon" || value === "shop";
+export function isValidSource(value: unknown): value is ImportItem["source"] {
+  return (
+    value === "amazon" ||
+    value === "shop" ||
+    value === "etsy" ||
+    value === "drivethrurpg"
+  );
 }
 
 function parseImportItem(raw: unknown): ImportItem | null {

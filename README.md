@@ -165,7 +165,7 @@ When `IMPORT_EXTENSION_ID` is set, only that extension origin may call the impor
 
 ## Import via browser extension
 
-Bulk import from **Amazon wishlists** and **Shop.app Saved** is extension-only. The admin app does not fetch Amazon or Shop URLs server-side, and Shop Saved has no public URL to paste.
+Bulk import from **Amazon wishlists**, **Shop.app Saved**, **Etsy listings**, and **DriveThruRPG product pages** is extension-only. The admin app does not fetch those URLs server-side for bulk import, and Shop Saved has no public URL to paste.
 
 ### Prerequisites
 
@@ -191,14 +191,16 @@ Optional: set `IMPORT_API_TOKEN` in `.env` and enter the same value in the exten
 
 ### Import flow
 
-**Quick save (context menu):** Right-click on an Amazon or Shop product page (or a product link) → **Save to Wishlist** → pick a list. The extension icon shows ✓ on success.
+**Quick save (context menu):** Right-click on a supported product page (or a product link) → **Save to Wishlist** → pick a list. The extension icon shows ✓ on success.
 
 **Bulk import (popup):**
 
 1. Open a supported page while logged in:
    - Amazon wishlist (`/hz/wishlist/...` or legacy `/gp/registry/wishlist/...`) — public or private
    - Shop.app **Saved** or collection views
-   - Optional: single Amazon or Shop product page
+   - Etsy search, favorites, or a single listing page
+   - DriveThruRPG browse/search or a single product page
+   - Optional: single Amazon, Shop, Etsy, or DriveThruRPG product page
 2. Click the **Wishlist Sanity Import** extension icon
 3. Choose a **target list** from the dropdown (last choice is remembered)
 4. Confirm the detected item count, then click **Import to [list]**
@@ -212,8 +214,12 @@ Amazon wishlists scroll the page to load lazy-loaded items before extracting.
 | ---------------------------- | ------------------------------------------- |
 | Amazon wishlist (`/hz/wishlist/...`, `/gp/registry/wishlist/...`) | Import all visible items                    |
 | Shop.app Saved / collections | Import all visible product links            |
+| Etsy search / favorites      | Import all visible listing links            |
 | Amazon product page          | Import single item (popup or context menu)    |
 | Shop.app product page        | Import single item (popup or context menu)    |
+| Etsy listing page            | Import single item (popup or context menu)    |
+| DriveThruRPG product page    | Import single item (popup or context menu)    |
+| DriveThruRPG browse/search   | Import all visible product links            |
 
 ### Troubleshooting
 
@@ -221,7 +227,7 @@ Amazon wishlists scroll the page to load lazy-loaded items before extracting.
 | ------- | --- |
 | “Cannot reach Wishlist Sanity” | Start `deno task dev`; check API URL in extension settings |
 | CORS / origin rejected | Set `IMPORT_EXTENSION_ID` to match the ID in `brave://extensions` |
-| “Content script unavailable” | Reload the Amazon or Shop tab after installing the extension |
+| “Content script unavailable” | Reload the tab after installing or updating the extension |
 | 401 Unauthorized | Set matching token in `.env` and extension settings |
 | Duplicate items skipped | Expected — import dedupes by list + URL |
 
