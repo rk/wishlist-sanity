@@ -1,12 +1,20 @@
 <script lang="ts">
 import { enhance } from "$app/forms";
 import FtpPublishDialog from "$lib/components/FtpPublishDialog.svelte";
+import { buildItemSearchMatcher } from "$lib/item-search";
 import { startPublishStream } from "$lib/publish-client";
 import type { PublishDialogState } from "$lib/publish-stream";
 
 let { data, form } = $props();
 let publishState = $state<PublishDialogState | null>(null);
 let publishAbort = $state<AbortController | null>(null);
+let urlValue = $state("");
+let searchQuery = $state("");
+let hasUrl = $derived(urlValue.trim().length > 0);
+let itemSearch = $derived(buildItemSearchMatcher(searchQuery));
+let visibleItems = $derived(
+  data.items.filter((item) => itemSearch(item.title)),
+);
 
 function startPublish() {
   if (publishState?.running) return;
@@ -35,17 +43,11 @@ function closePublishDialog() {
 		<p class="muted">{data.list.description}</p>
 	{/if}
 
-	{#if form?.urlSuccess}
-		<p class="flash">URL item added.</p>
+	{#if form?.addSuccess}
+		<p class="flash">Item added.</p>
 	{/if}
-	{#if form?.urlError}
-		<p class="flash error">{form.urlError}</p>
-	{/if}
-	{#if form?.instructionSuccess}
-		<p class="flash">Instruction item added.</p>
-	{/if}
-	{#if form?.instructionError}
-		<p class="flash error">{form.instructionError}</p>
+	{#if form?.addError}
+		<p class="flash error">{form.addError}</p>
 	{/if}
 	{#if form?.refreshSuccess}
 		<p class="flash">Item refreshed from URL.</p>
@@ -59,69 +61,96 @@ function closePublishDialog() {
 </section>
 
 <section class="panel stack">
-  <h3>Add from URL</h3>
-  <form method="POST" action="?/addUrl" use:enhance>
+  <h3>Add item</h3>
+  <p class="muted">
+		With a URL, only the link is required and other fields are optional. Without a URL, title,
+		price, and how-to-buy are all required.
+	</p>
+  <form method="POST" action="?/addItem" use:enhance>
     <div class="stack">
       <label>
 				URL
-				<input name="url" type="url" placeholder="https://example.com/product" required />
+				<input
+					name="url"
+					type="url"
+					bind:value={urlValue}
+					placeholder="https://example.com/product"
+				/>
 			</label>
-      <label>
-				Notes
-				<textarea name="notes" placeholder="Optional notes for visitors"></textarea>
-			</label>
-      <button type="submit">Add and crawl</button>
-    </div>
-  </form>
-</section>
-
-<section class="panel stack">
-  <h3>Add with instructions</h3>
-  <form method="POST" action="?/addInstruction" use:enhance>
-    <div class="stack">
       <label>
 				Title
-				<input name="title" required placeholder="Ceramic mug from the corner shop" />
+				<input
+					name="title"
+					required={!hasUrl}
+					placeholder={hasUrl
+						? "Optional — crawled from URL when left blank"
+						: "Ceramic mug from the corner shop"}
+				/>
+			</label>
+      <label>
+				Price
+				<input
+					name="price"
+					inputmode="decimal"
+					required={!hasUrl}
+					placeholder={hasUrl
+						? "Optional — crawled from URL when left blank"
+						: "29.99"}
+				/>
 			</label>
       <label>
 				How to buy
 				<textarea
 					name="how_to_buy"
-					required
-					placeholder="Ask for the sage green one at Main Street Pottery, usually near the window display."
+					required={!hasUrl}
+					placeholder={hasUrl
+						? "Optional buying instructions"
+						: "Ask for the sage green one at Main Street Pottery"}
 				></textarea>
-			</label>
-      <label>
-				Price (optional)
-				<input name="price" inputmode="decimal" placeholder="29.99" />
 			</label>
       <label>
 				Notes
 				<textarea name="notes" placeholder="Optional notes for visitors"></textarea>
 			</label>
-      <button type="submit">Add item</button>
+      <button type="submit">{hasUrl ? "Add and crawl" : "Add item"}</button>
     </div>
   </form>
 </section>
 
 <section class="panel stack">
-	<div class="inline-actions">
+	<div class="list-items-header">
 		<h3>Items</h3>
-		<a class="button secondary" href="/preview" target="_blank" rel="noopener noreferrer">
-			Preview site
-		</a>
-		<button
-			type="button"
-			class="secondary"
-			onclick={startPublish}
-			disabled={publishState?.running}
-		>
-			{publishState?.running ? "Publishing…" : "Publish site"}
-		</button>
+		<div class="list-items-header-actions">
+			<div class="list-search">
+				<label>
+					Search
+					<input
+						class="list-search-input"
+						type="search"
+						bind:value={searchQuery}
+						placeholder="Filter by title"
+						aria-label="Filter items by title"
+					/>
+				</label>
+			</div>
+			<a class="button secondary" href="/preview" target="_blank" rel="noopener noreferrer">
+				Preview site
+			</a>
+			<button
+				type="button"
+				class="secondary"
+				onclick={startPublish}
+				disabled={publishState?.running}
+			>
+				{publishState?.running ? "Publishing…" : "Publish site"}
+			</button>
+		</div>
 	</div>
 
 	{#if data.items.length === 0}
 		<p class="muted">Nothing on this list yet.</p>
+	{:else if visibleItems.length === 0}
+		<p class="muted">No items match your search.</p>
 	{:else}
 		<table class="item-table">
 			<thead>
@@ -130,12 +159,11 @@ function closePublishDialog() {
 					<th>Weight</th>
 					<th>Source</th>
 					<th>Price</th>
-					<th>Status</th>
 					<th>Actions</th>
 				</tr>
 			</thead>
 			<tbody>
-				{#each data.items as item (item.id)}
+				{#each visibleItems as item (item.id)}
 					<tr>
 						<td>
 							<strong>{item.title}</strong>
@@ -159,16 +187,6 @@ function closePublishDialog() {
 							{/if}
 						</td>
 						<td>
-							{#if item.purchased}
-								Purchased
-								{#if item.purchased_at}
-									<p class="muted">{item.purchased_at}</p>
-								{/if}
-							{:else}
-								Open
-							{/if}
-						</td>
-						<td>
 							<div class="inline-actions">
 								<a class="button secondary" href="/lists/{data.list.slug}/items/{item.id}">Edit</a>
 								{#if item.url}
@@ -177,7 +195,15 @@ function closePublishDialog() {
 										<button type="submit" class="secondary">Refresh</button>
 									</form>
 								{/if}
-								<form method="POST" action="?/delete" use:enhance>
+								<form
+									method="POST"
+									action="?/delete"
+									use:enhance={({ cancel }) => {
+										if (!confirm("Delete this item? This cannot be undone.")) {
+											cancel();
+										}
+									}}
+								>
 									<input type="hidden" name="item_id" value={item.id} />
 									<button type="submit" class="danger">Delete</button>
 								</form>

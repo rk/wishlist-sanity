@@ -182,58 +182,31 @@ export function listPublishedItems(): WishlistItemWithList[] {
   }));
 }
 
-export function createUrlItem(input: {
-  listId: number;
-  url: string;
-  crawl: CrawlResult;
-  notes?: string | null;
-}): WishlistItem {
-  const title = input.crawl.title?.trim() || input.url;
-  const result = getDb()
-    .prepare(`
-			INSERT INTO items (
-				list_id, url, title, description, image_url, price, price_tier, notes
-			) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-		`)
-    .run(
-      input.listId,
-      input.url,
-      title,
-      input.crawl.description,
-      input.crawl.image_url,
-      input.crawl.price,
-      input.crawl.price_tier,
-      input.notes ?? null,
-    );
-
-  const created = getItemById(Number(result.lastInsertRowid));
-  if (!created) {
-    throw new Error("Failed to create item");
-  }
-
-  return created;
-}
-
-export function createInstructionItem(input: {
+export function createItem(input: {
   listId: number;
   title: string;
-  howToBuy: string;
   price?: number | null;
+  url?: string | null;
+  howToBuy?: string | null;
   notes?: string | null;
+  crawl?: CrawlResult | null;
 }): WishlistItem {
-  const price = input.price ?? null;
+  const price = input.price ?? input.crawl?.price ?? null;
   const priceTier = priceToTier(price);
 
   const result = getDb()
     .prepare(`
 			INSERT INTO items (
-				list_id, how_to_buy, title, price, price_tier, notes
-			) VALUES (?, ?, ?, ?, ?, ?)
+				list_id, url, how_to_buy, title, description, image_url, price, price_tier, notes
+			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
 		`)
     .run(
       input.listId,
-      input.howToBuy,
+      input.url ?? null,
+      input.howToBuy ?? null,
       input.title,
+      input.crawl?.description ?? null,
+      input.crawl?.image_url ?? null,
       price,
       priceTier,
       input.notes ?? null,
@@ -316,6 +289,10 @@ export function updateItem(
   return updated;
 }
 
+function isBlank(value: string | null | undefined): boolean {
+  return value == null || value.trim() === "";
+}
+
 export function refreshItemFromCrawl(
   id: number,
   crawl: CrawlResult,
@@ -325,23 +302,33 @@ export function refreshItemFromCrawl(
     throw new Error("Only URL items can be refreshed from crawl");
   }
 
+  const title = isBlank(existing.title) ? crawl.title ?? existing.title : existing.title;
+  const description = isBlank(existing.description)
+    ? crawl.description ?? existing.description
+    : existing.description;
+  const image_url = crawl.image_url ?? existing.image_url;
+  const price = crawl.price ?? existing.price;
+  const price_tier = crawl.price != null
+    ? priceToTier(crawl.price)
+    : existing.price_tier;
+
   getDb()
     .prepare(`
 			UPDATE items SET
-				title = COALESCE(?, title),
-				description = COALESCE(?, description),
-				image_url = COALESCE(?, image_url),
-				price = COALESCE(?, price),
-				price_tier = COALESCE(?, price_tier),
+				title = ?,
+				description = ?,
+				image_url = ?,
+				price = ?,
+				price_tier = ?,
 				updated_at = datetime('now')
 			WHERE id = ?
 		`)
     .run(
-      crawl.title,
-      crawl.description,
-      crawl.image_url,
-      crawl.price,
-      crawl.price_tier,
+      title,
+      description,
+      image_url,
+      price,
+      price_tier,
       id,
     );
 

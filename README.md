@@ -43,8 +43,8 @@ Numeric price maps to a tier label:
 | ------ | ----- |
 | `$`    | ≤ $25 |
 | `$$`   | ≤ $50 |
-| `$$$`  | ≤ $75 |
-| `$$$$` | > $75 |
+| `$$$`  | $51 – $100 |
+| `$$$$` | > $100 |
 
 Price can be set manually when crawling fails or for instruction-only items.
 

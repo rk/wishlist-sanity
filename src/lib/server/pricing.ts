@@ -11,7 +11,7 @@ export function priceToTier(
 
   if (price <= 25) return "$";
   if (price <= 50) return "$$";
-  if (price <= 75) return "$$$";
+  if (price <= 100) return "$$$";
   return "$$$$";
 }
 
@@ -28,8 +28,8 @@ export function parsePrice(value: string | null | undefined): number | null {
 const TIER_LABELS: Record<PriceTier, string> = {
   "$": "$ ($0 - $25)",
   "$$": "$$ ($26 - $50)",
-  "$$$": "$$$ ($51 - $75)",
-  "$$$$": "$$$$ ($76+)",
+  "$$$": "$$$ ($51 - $100)",
+  "$$$$": "$$$$ ($101+)",
 };
 
 export function tierLabel(tier: PriceTier | null): string {

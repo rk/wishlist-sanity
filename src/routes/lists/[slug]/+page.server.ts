@@ -1,8 +1,7 @@
 import { error, fail } from "@sveltejs/kit";
 import { crawlUrl, normalizeUrl } from "$lib/server/crawl";
 import {
-  createInstructionItem,
-  createUrlItem,
+  createItem,
   deleteItem,
   getWishlistBySlug,
   listItemsForWishlist,
@@ -24,66 +23,70 @@ export const load: PageServerLoad = async ({ params }) => {
 };
 
 export const actions: Actions = {
-  addUrl: async ({ params, request }) => {
+  addItem: async ({ params, request }) => {
     const list = getWishlistBySlug(params.slug);
     if (!list) {
-      return fail(404, { urlError: "List not found." });
-    }
-
-    const data = await request.formData();
-    const rawUrl = String(data.get("url") ?? "").trim();
-    const notes = String(data.get("notes") ?? "").trim();
-
-    if (!rawUrl) {
-      return fail(400, { urlError: "URL is required." });
-    }
-
-    try {
-      const url = normalizeUrl(rawUrl);
-      const crawl = await crawlUrl(url);
-      createUrlItem({ listId: list.id, url, crawl, notes: notes || null });
-    } catch (crawlError) {
-      return fail(400, {
-        urlError: crawlError instanceof Error
-          ? crawlError.message
-          : "Could not crawl that URL.",
-      });
-    }
-
-    return { urlSuccess: true };
-  },
-
-  addInstruction: async ({ params, request }) => {
-    const list = getWishlistBySlug(params.slug);
-    if (!list) {
-      return fail(404, { instructionError: "List not found." });
+      return fail(404, { addError: "List not found." });
     }
 
     const data = await request.formData();
     const title = String(data.get("title") ?? "").trim();
+    const rawUrl = String(data.get("url") ?? "").trim();
     const howToBuy = String(data.get("how_to_buy") ?? "").trim();
     const notes = String(data.get("notes") ?? "").trim();
-    const price = parsePrice(String(data.get("price") ?? ""));
+    const priceInput = String(data.get("price") ?? "").trim();
+    const price = priceInput ? parsePrice(priceInput) : null;
 
-    if (!title) {
-      return fail(400, { instructionError: "Title is required." });
+    if (priceInput && price == null) {
+      return fail(400, { addError: "Price must be a valid number." });
     }
 
-    if (!howToBuy) {
+    try {
+      if (rawUrl) {
+        const url = normalizeUrl(rawUrl);
+        const crawl = await crawlUrl(url);
+
+        createItem({
+          listId: list.id,
+          title: title || crawl.title?.trim() || url,
+          price,
+          url,
+          howToBuy: howToBuy || null,
+          notes: notes || null,
+          crawl,
+        });
+      } else {
+        if (!title) {
+          return fail(400, { addError: "Title is required without a URL." });
+        }
+
+        if (price == null) {
+          return fail(400, { addError: "Price is required without a URL." });
+        }
+
+        if (!howToBuy) {
+          return fail(400, {
+            addError: "How-to-buy instructions are required without a URL.",
+          });
+        }
+
+        createItem({
+          listId: list.id,
+          title,
+          price,
+          howToBuy,
+          notes: notes || null,
+        });
+      }
+    } catch (addError) {
       return fail(400, {
-        instructionError: "How-to-buy instructions are required.",
+        addError: addError instanceof Error
+          ? addError.message
+          : "Could not add item.",
       });
     }
 
-    createInstructionItem({
-      listId: list.id,
-      title,
-      howToBuy,
-      price,
-      notes: notes || null,
-    });
-
-    return { instructionSuccess: true };
+    return { addSuccess: true };
   },
 
   refresh: async ({ params, request }) => {
