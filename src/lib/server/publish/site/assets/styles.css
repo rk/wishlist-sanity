@@ -78,6 +78,21 @@ body {
 	color: var(--ink);
 }
 
+.filters label.filter-toggle {
+	display: flex;
+	align-items: center;
+	gap: 0.55rem;
+	align-self: end;
+	padding-bottom: 0.75rem;
+}
+
+.filter-toggle input {
+	width: 1.05rem;
+	height: 1.05rem;
+	margin: 0;
+	accent-color: var(--accent);
+}
+
 .grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
@@ -92,6 +107,7 @@ body {
 	border: 1px solid var(--line);
 	border-radius: 1rem;
 	box-shadow: var(--shadow);
+	position: relative;
 }
 
 .item-card[hidden] {
@@ -174,6 +190,36 @@ body {
 	font-size: 0.9rem;
 }
 
+body.indicate-purchases .item-card.is-purchased {
+	opacity: 0.78;
+	border-color: #c9b9a3;
+	background: #f7f1e8;
+}
+
+body.indicate-purchases .item-card.is-purchased::after {
+	content: "Purchased";
+	position: absolute;
+	top: 0.85rem;
+	right: 0.85rem;
+	padding: 0.2rem 0.55rem;
+	border-radius: 999px;
+	background: rgba(109, 100, 88, 0.14);
+	color: var(--muted);
+	font-size: 0.72rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+body.indicate-purchases .item-card.is-purchased .item-title {
+	text-decoration: line-through;
+	text-decoration-color: rgba(109, 100, 88, 0.45);
+}
+
+body.indicate-purchases .item-card.is-purchased .purchase-button {
+	opacity: 0.55;
+}
+
 .empty {
 	padding: 2rem;
 	text-align: center;
@@ -184,7 +230,7 @@ body {
 
 @media (min-width: 48rem) {
 	.filters {
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: 1fr 1fr auto;
 		align-items: end;
 	}
 

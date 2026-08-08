@@ -26,5 +26,9 @@ export const FilterBar: FC<{ lists: Wishlist[] }> = ({ lists }) => (
         ))}
       </select>
     </label>
+    <label class="filter-toggle">
+      Indicate Purchases
+      <input type="checkbox" id="indicate-purchases" />
+    </label>
   </section>
 );

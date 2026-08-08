@@ -63,6 +63,8 @@ The public site includes:
 - Item cards with title, image, tier, outbound link (if any), how-to-buy text
   (if any), and notes
 - **I Bought This** on each card — posts to `purchase.php` on the live host
+- **Indicate Purchases** (off by default) — loads `purchases.jsonl` and highlights bought items on
+  the live site without hiding them until the next publish
 
 Search engines are blocked:
 

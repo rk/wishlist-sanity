@@ -40,6 +40,7 @@ export const WishlistPage: FC<{
       </main>
       <script src="./filters.js"></script>
       <script src="./purchase.js"></script>
+      <script src="./purchases-indicator.js"></script>
     </body>
   </html>
 );

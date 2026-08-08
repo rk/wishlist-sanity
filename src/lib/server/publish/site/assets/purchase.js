@@ -29,6 +29,9 @@
 			}
 
 			button.textContent = 'Thanks!';
+			document.dispatchEvent(
+				new CustomEvent('wishlist:purchased', { detail: { itemId } }),
+			);
 		} catch (error) {
 			button.disabled = false;
 			if (card) {

@@ -29,6 +29,10 @@ export async function buildStaticSite(): Promise<
   copyFileSync(join(ASSETS_DIR, "styles.css"), join(OUTPUT_DIR, "styles.css"));
   copyFileSync(join(ASSETS_DIR, "filters.js"), join(OUTPUT_DIR, "filters.js"));
   copyFileSync(join(ASSETS_DIR, "purchase.js"), join(OUTPUT_DIR, "purchase.js"));
+  copyFileSync(
+    join(ASSETS_DIR, "purchases-indicator.js"),
+    join(OUTPUT_DIR, "purchases-indicator.js"),
+  );
   copyFileSync(join(ASSETS_DIR, "purchase.php"), join(OUTPUT_DIR, "purchase.php"));
   writeFileSync(
     join(OUTPUT_DIR, "robots.txt"),
