@@ -26,6 +26,18 @@ function getDb(): DatabaseSync {
   return db;
 }
 
+function hasColumn(
+  database: DatabaseSync,
+  table: string,
+  column: string,
+): boolean {
+  const rows = database.prepare(`PRAGMA table_info(${table})`).all() as {
+    name: string;
+  }[];
+
+  return rows.some((row) => row.name === column);
+}
+
 function migrate(database: DatabaseSync): void {
   database.exec(`
 		CREATE TABLE IF NOT EXISTS lists (
@@ -47,6 +59,7 @@ function migrate(database: DatabaseSync): void {
 			price REAL,
 			price_tier TEXT CHECK(price_tier IN ('$', '$$', '$$$', '$$$$')),
 			notes TEXT,
+			weight INTEGER NOT NULL DEFAULT 0,
 			purchased INTEGER NOT NULL DEFAULT 0 CHECK(purchased IN (0, 1)),
 			created_at TEXT NOT NULL DEFAULT (datetime('now')),
 			updated_at TEXT NOT NULL DEFAULT (datetime('now')),
@@ -59,6 +72,12 @@ function migrate(database: DatabaseSync): void {
 		CREATE INDEX IF NOT EXISTS idx_items_list_id ON items(list_id);
 		CREATE INDEX IF NOT EXISTS idx_items_purchased ON items(purchased);
 	`);
+
+  if (!hasColumn(database, "items", "weight")) {
+    database.exec(
+      "ALTER TABLE items ADD COLUMN weight INTEGER NOT NULL DEFAULT 0",
+    );
+  }
 }
 
 function mapList(row: Record<string, unknown>): Wishlist {
@@ -83,6 +102,7 @@ function mapItem(row: Record<string, unknown>): WishlistItem {
     price: row.price == null ? null : Number(row.price),
     price_tier: (row.price_tier as PriceTier | null) ?? null,
     notes: (row.notes as string | null) ?? null,
+    weight: row.weight == null ? 0 : Number(row.weight),
     purchased: row.purchased as number,
     created_at: row.created_at as string,
     updated_at: row.updated_at as string,
@@ -122,7 +142,9 @@ export function createWishlist(input: {
 
 export function listItemsForWishlist(listId: number): WishlistItem[] {
   const rows = getDb()
-    .prepare("SELECT * FROM items WHERE list_id = ? ORDER BY created_at DESC")
+    .prepare(
+      "SELECT * FROM items WHERE list_id = ? ORDER BY weight ASC, id ASC",
+    )
     .all(listId) as Record<string, unknown>[];
 
   return rows.map(mapItem);
@@ -143,7 +165,7 @@ export function listPublishedItems(): WishlistItemWithList[] {
 			FROM items
 			INNER JOIN lists ON lists.id = items.list_id
 			WHERE items.purchased = 0
-			ORDER BY lists.name ASC, items.created_at DESC
+			ORDER BY lists.name ASC, items.weight ASC, items.id ASC
 		`)
     .all() as Record<string, unknown>[];
 
@@ -229,6 +251,7 @@ export function updateItem(
     imageUrl?: string | null;
     price?: number | null;
     notes?: string | null;
+    weight?: number;
     purchased?: boolean;
   },
 ): WishlistItem {
@@ -253,6 +276,7 @@ export function updateItem(
 				price = ?,
 				price_tier = ?,
 				notes = ?,
+				weight = ?,
 				purchased = ?,
 				updated_at = datetime('now')
 			WHERE id = ?
@@ -266,6 +290,7 @@ export function updateItem(
       price,
       priceTier,
       input.notes ?? null,
+      input.weight ?? 0,
       input.purchased ? 1 : 0,
       id,
     );

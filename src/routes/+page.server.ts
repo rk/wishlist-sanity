@@ -42,23 +42,4 @@ export const actions: Actions = {
 
     return { createSuccess: true };
   },
-
-  publishAll: async () => {
-    try {
-      const { buildStaticSite } = await import("$lib/server/publish/build");
-      const { publishSite } = await import("$lib/server/publish/ftp");
-      const build = buildStaticSite();
-      const upload = await publishSite(build.outputDir);
-      return {
-        publishSuccess:
-          `Published ${build.itemCount} items (${upload.uploadedFiles} files uploaded).`,
-      };
-    } catch (error) {
-      return fail(500, {
-        publishError: error instanceof Error
-          ? error.message
-          : "Publish failed.",
-      });
-    }
-  },
 };

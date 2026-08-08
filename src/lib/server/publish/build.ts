@@ -184,6 +184,7 @@ body {
 	margin: 0.35rem 0 0;
 	font-size: 1.25rem;
 	line-height: 1.15;
+	white-space: pre-wrap;
 }
 
 .item-price,
@@ -214,6 +215,10 @@ body {
 	.filters {
 		grid-template-columns: 1fr 1fr;
 		align-items: end;
+	}
+
+	.item-image {
+		aspect-ratio: 1 / 1;
 	}
 }
 `.trim();

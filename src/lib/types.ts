@@ -19,6 +19,7 @@ export interface WishlistItem {
   price: number | null;
   price_tier: PriceTier | null;
   notes: string | null;
+  weight: number;
   purchased: number;
   created_at: string;
   updated_at: string;
@@ -51,4 +52,10 @@ export interface BulkImportResult {
   imported: number;
   skipped: number;
   errors: string[];
+}
+
+export interface PublishStatus {
+  ok: boolean;
+  summary: string;
+  lines: string[];
 }

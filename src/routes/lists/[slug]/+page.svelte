@@ -1,8 +1,29 @@
 <script lang="ts">
 import { enhance } from "$app/forms";
+import FtpPublishDialog from "$lib/components/FtpPublishDialog.svelte";
+import { startPublishStream } from "$lib/publish-client";
+import type { PublishDialogState } from "$lib/publish-stream";
 
 let { data, form } = $props();
+let publishState = $state<PublishDialogState | null>(null);
+let publishAbort = $state<AbortController | null>(null);
+
+function startPublish() {
+  if (publishState?.running) return;
+  publishAbort?.abort();
+  publishAbort = startPublishStream((state) => {
+    publishState = state;
+  });
+}
+
+function closePublishDialog() {
+  publishAbort?.abort();
+  publishAbort = null;
+  publishState = null;
+}
 </script>
+
+<FtpPublishDialog publishState={publishState} onClose={closePublishDialog} />
 
 <section class="panel stack">
 	<div class="inline-actions">
@@ -34,12 +55,6 @@ let { data, form } = $props();
 	{/if}
 	{#if form?.deleteSuccess}
 		<p class="flash">Item deleted.</p>
-	{/if}
-	{#if form?.publishSuccess}
-		<p class="flash">{form.publishSuccess}</p>
-	{/if}
-	{#if form?.publishError}
-		<p class="flash error">{form.publishError}</p>
 	{/if}
 </section>
 
@@ -95,9 +110,14 @@ let { data, form } = $props();
 		<a class="button secondary" href="/preview" target="_blank" rel="noopener noreferrer">
 			Preview site
 		</a>
-		<form method="POST" action="?/publishList" use:enhance>
-			<button type="submit" class="secondary">Publish site</button>
-		</form>
+		<button
+			type="button"
+			class="secondary"
+			onclick={startPublish}
+			disabled={publishState?.running}
+		>
+			{publishState?.running ? "Publishing…" : "Publish site"}
+		</button>
 	</div>
 
 	{#if data.items.length === 0}
@@ -107,6 +127,7 @@ let { data, form } = $props();
 			<thead>
 				<tr>
 					<th>Item</th>
+					<th>Weight</th>
 					<th>Source</th>
 					<th>Price</th>
 					<th>Status</th>
@@ -122,6 +143,7 @@ let { data, form } = $props();
 								<p class="muted">{item.notes}</p>
 							{/if}
 						</td>
+						<td class="weight-cell">{item.weight}</td>
 						<td>
 							{#if item.url}
 								<a href={item.url} target="_blank" rel="noopener noreferrer">Link</a>

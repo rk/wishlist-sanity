@@ -188,6 +188,12 @@ button.danger {
   color: var(--muted);
 }
 
+.item-table .weight-cell {
+  width: 4rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
 .flash {
   padding: 0.85rem 1rem;
   border-radius: 0.75rem;
@@ -247,4 +253,39 @@ button.danger {
   padding-left: 1.25rem;
   display: grid;
   gap: 0.5rem;
+}
+
+.publish-dialog {
+  width: min(42rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.publish-dialog::backdrop {
+  background: rgba(28, 23, 18, 0.45);
+}
+
+.publish-dialog-panel {
+  padding: 1.25rem;
+}
+
+.publish-dialog-header h2 {
+  margin: 0 0 0.5rem;
+}
+
+.publish-log {
+  margin: 0;
+  max-height: 24rem;
+  overflow: auto;
+  padding: 0.85rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--line);
+  background: rgba(247, 242, 234, 0.75);
+  font: 0.82rem/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: pre-wrap;
+  word-break: break-word;
 }

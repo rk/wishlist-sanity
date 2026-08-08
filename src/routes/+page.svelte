@@ -1,8 +1,29 @@
 <script lang="ts">
 import { enhance } from "$app/forms";
+import FtpPublishDialog from "$lib/components/FtpPublishDialog.svelte";
+import { startPublishStream } from "$lib/publish-client";
+import type { PublishDialogState } from "$lib/publish-stream";
 
 let { data, form } = $props();
+let publishState = $state<PublishDialogState | null>(null);
+let publishAbort = $state<AbortController | null>(null);
+
+function startPublish() {
+  if (publishState?.running) return;
+  publishAbort?.abort();
+  publishAbort = startPublishStream((state) => {
+    publishState = state;
+  });
+}
+
+function closePublishDialog() {
+  publishAbort?.abort();
+  publishAbort = null;
+  publishState = null;
+}
 </script>
+
+<FtpPublishDialog publishState={publishState} onClose={closePublishDialog} />
 
 <section class="panel stack">
 	<h2>Your lists</h2>
@@ -12,12 +33,6 @@ let { data, form } = $props();
 	{/if}
 	{#if form?.createError}
 		<p class="flash error">{form.createError}</p>
-	{/if}
-	{#if form?.publishSuccess}
-		<p class="flash">{form.publishSuccess}</p>
-	{/if}
-	{#if form?.publishError}
-		<p class="flash error">{form.publishError}</p>
 	{/if}
 
 	{#if data.lists.length === 0}
@@ -121,8 +136,8 @@ let { data, form } = $props();
     <a class="button secondary" href="/preview" target="_blank" rel="noopener noreferrer">
       Preview site
     </a>
-    <form method="POST" action="?/publishAll" use:enhance>
-      <button type="submit">Publish all lists</button>
-    </form>
+    <button type="button" onclick={startPublish} disabled={publishState?.running}>
+      {publishState?.running ? "Publishing…" : "Publish all lists"}
+    </button>
   </div>
 </section>

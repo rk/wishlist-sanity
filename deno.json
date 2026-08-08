@@ -5,7 +5,7 @@
     "$lib/": "./src/lib/"
   },
   "tasks": {
-    "dev": "deno run -A npm:vite dev",
+    "dev": "deno run -A --env npm:vite dev",
     "build": "deno run -A npm:vite build",
     "preview": "deno run -A npm:vite preview",
     "publish": "deno run -A --env scripts/publish.ts",

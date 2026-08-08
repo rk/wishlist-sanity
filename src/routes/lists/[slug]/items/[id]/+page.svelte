@@ -25,7 +25,18 @@ let { data, form } = $props();
 		<div class="stack">
 			<label>
 				Title
-				<input name="title" required value={data.item.title} />
+				<textarea name="title" required rows="3">{data.item.title}</textarea>
+			</label>
+
+			<label>
+				Weight
+				<input
+					name="weight"
+					type="number"
+					step="1"
+					value={data.item.weight}
+				/>
+				<span class="muted">Lower numbers appear first. Use negative values to promote an item.</span>
 			</label>
 
 			<label>

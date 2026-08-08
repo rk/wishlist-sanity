@@ -127,28 +127,4 @@ export const actions: Actions = {
     deleteItem(itemId);
     return { deleteSuccess: true };
   },
-
-  publishList: async ({ params }) => {
-    const list = getWishlistBySlug(params.slug);
-    if (!list) {
-      return fail(404, { publishError: "List not found." });
-    }
-
-    try {
-      const { buildStaticSite } = await import("$lib/server/publish/build");
-      const { publishSite } = await import("$lib/server/publish/ftp");
-      const build = buildStaticSite();
-      const upload = await publishSite(build.outputDir);
-      return {
-        publishSuccess:
-          `Published ${build.itemCount} items for all lists (${upload.uploadedFiles} files uploaded).`,
-      };
-    } catch (publishError) {
-      return fail(500, {
-        publishError: publishError instanceof Error
-          ? publishError.message
-          : "Publish failed.",
-      });
-    }
-  },
 };

@@ -44,9 +44,15 @@ export const actions: Actions = {
     const notes = String(data.get("notes") ?? "").trim();
     const price = parsePrice(String(data.get("price") ?? ""));
     const purchased = data.get("purchased") === "on";
+    const weightRaw = String(data.get("weight") ?? "0").trim();
+    const weight = Number.parseInt(weightRaw, 10);
 
     if (!title) {
       return fail(400, { saveError: "Title is required." });
+    }
+
+    if (Number.isNaN(weight)) {
+      return fail(400, { saveError: "Weight must be a whole number." });
     }
 
     try {
@@ -58,6 +64,7 @@ export const actions: Actions = {
         imageUrl: imageUrl || null,
         price,
         notes: notes || null,
+        weight,
         purchased,
       });
     } catch (saveError) {

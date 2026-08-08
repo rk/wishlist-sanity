@@ -25,7 +25,14 @@ export function parsePrice(value: string | null | undefined): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
+const TIER_LABELS: Record<PriceTier, string> = {
+  "$": "$ ($0 - $25)",
+  "$$": "$$ ($26 - $50)",
+  "$$$": "$$$ ($51 - $75)",
+  "$$$$": "$$$$ ($76+)",
+};
+
 export function tierLabel(tier: PriceTier | null): string {
   if (!tier) return "Unpriced";
-  return tier;
+  return TIER_LABELS[tier];
 }
