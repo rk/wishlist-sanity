@@ -8,6 +8,7 @@ import {
   getWishlistBySlug,
   listItemsForWishlist,
   refreshItemFromCrawl,
+  updateWishlistDescription,
 } from "$lib/server/db";
 import { parsePrice } from "$lib/server/pricing";
 import type { Actions, PageServerLoad } from "./$types";
@@ -25,6 +26,28 @@ export const load: PageServerLoad = async ({ params }) => {
 };
 
 export const actions: Actions = {
+  updateList: async ({ params, request }) => {
+    const list = getWishlistBySlug(params.slug);
+    if (!list) {
+      return fail(404, { listSaveError: "List not found." });
+    }
+
+    const data = await request.formData();
+    const description = String(data.get("description") ?? "").trim();
+
+    try {
+      updateWishlistDescription(list.id, description || null);
+    } catch (saveError) {
+      return fail(400, {
+        listSaveError: saveError instanceof Error
+          ? saveError.message
+          : "Could not save list description.",
+      });
+    }
+
+    return { listSaveSuccess: true };
+  },
+
   addItem: async ({ params, request }) => {
     const list = getWishlistBySlug(params.slug);
     if (!list) {

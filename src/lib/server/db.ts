@@ -147,6 +147,27 @@ export function createWishlist(input: {
   return created;
 }
 
+export function updateWishlistDescription(
+  id: number,
+  description: string | null,
+): Wishlist {
+  const normalized = description?.trim() || null;
+
+  getDb()
+    .prepare("UPDATE lists SET description = ? WHERE id = ?")
+    .run(normalized, id);
+
+  const row = getDb()
+    .prepare("SELECT * FROM lists WHERE id = ?")
+    .get(id) as Record<string, unknown> | undefined;
+
+  if (!row) {
+    throw new Error("Failed to update wishlist");
+  }
+
+  return mapList(row);
+}
+
 export function listItemsForWishlist(listId: number): WishlistItem[] {
   const rows = getDb()
     .prepare(

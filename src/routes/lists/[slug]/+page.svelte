@@ -11,12 +11,20 @@ let publishState = $state<PublishDialogState | null>(null);
 let publishAbort = $state<AbortController | null>(null);
 let urlValue = $state("");
 let searchQuery = $state("");
+let addItemOpen = $state(false);
+let showAddItemPanel = $derived(addItemOpen || Boolean(form?.addError));
 let hasUrl = $derived(urlValue.trim().length > 0);
 let itemSearch = $derived(buildItemSearchMatcher(searchQuery));
 let visibleItems = $derived(
   data.items.filter((item) => itemSearch(item.title)),
 );
 let listFlash = $derived.by(() => {
+  if (form?.listSaveSuccess) {
+    return { kind: "ok" as const, text: "List description saved." };
+  }
+  if (form?.listSaveError) {
+    return { kind: "error" as const, text: form.listSaveError };
+  }
   if (form?.addSuccess) return { kind: "ok" as const, text: "Item added." };
   if (form?.addError) return { kind: "error" as const, text: form.addError };
   if (form?.refreshSuccess) {
@@ -57,9 +65,21 @@ function closePublishDialog() {
 	</div>
 
 	<h2>{data.list.name}</h2>
-	{#if data.list.description}
-		<p class="muted">{data.list.description}</p>
-	{/if}
+
+	<form method="POST" action="?/updateList" use:enhance class="stack">
+		<label>
+			Description
+			<textarea
+				name="description"
+				placeholder="Optional message for visitors on the published site"
+				rows="3"
+			>{data.list.description ?? ""}</textarea>
+			<span class="muted">Shown above the filters when this list is selected on the published site.</span>
+		</label>
+		<div class="inline-actions">
+			<button type="submit" class="secondary">Save description</button>
+		</div>
+	</form>
 
 	{#if listFlash}
 		<p class="flash" class:error={listFlash.kind === "error"}>{listFlash.text}</p>
@@ -67,61 +87,78 @@ function closePublishDialog() {
 </section>
 
 <section class="panel stack">
-  <h3>Add item</h3>
-  <p class="muted">
-		With a URL, only the link is required and other fields are optional. Without a URL, title,
-		price, and how-to-buy are all required.
-	</p>
-  <form method="POST" action="?/addItem" use:enhance>
-    <div class="stack">
-      <label>
-				URL
-				<input
-					name="url"
-					type="url"
-					bind:value={urlValue}
-					placeholder="https://example.com/product"
-				/>
-				<span class="muted">Full URL required, including https://</span>
-			</label>
-      <label>
-				Title
-				<input
-					name="title"
-					required={!hasUrl}
-					placeholder={hasUrl
-						? "Optional — crawled from URL when left blank"
-						: "Ceramic mug from the corner shop"}
-				/>
-			</label>
-      <label>
-				Price
-				<input
-					name="price"
-					inputmode="decimal"
-					required={!hasUrl}
-					placeholder={hasUrl
-						? "Optional — crawled from URL when left blank"
-						: "29.99"}
-				/>
-			</label>
-      <label>
-				How to buy
-				<textarea
-					name="how_to_buy"
-					required={!hasUrl}
-					placeholder={hasUrl
-						? "Optional buying instructions"
-						: "Ask for the sage green one at Main Street Pottery"}
-				></textarea>
-			</label>
-      <label>
-				Notes
-				<textarea name="notes" placeholder="Optional notes for visitors"></textarea>
-			</label>
-      <button type="submit">{hasUrl ? "Add and crawl" : "Add item"}</button>
-    </div>
-  </form>
+	<div class="collapsible-header">
+		<h3>Add item</h3>
+		<button
+			type="button"
+			class="collapse-toggle secondary"
+			aria-expanded={showAddItemPanel}
+			aria-controls="add-item-panel"
+			onclick={() => (addItemOpen = !addItemOpen)}
+		>
+			<span class="collapse-toggle-icon" aria-hidden="true">{showAddItemPanel ? "▲" : "▼"}</span>
+			<span class="visually-hidden">{showAddItemPanel ? "Collapse" : "Expand"} add item form</span>
+		</button>
+	</div>
+
+	{#if showAddItemPanel}
+		<div id="add-item-panel" class="stack">
+			<p class="muted">
+				With a URL, only the link is required and other fields are optional. Without a URL, title,
+				price, and how-to-buy are all required.
+			</p>
+			<form method="POST" action="?/addItem" use:enhance>
+				<div class="stack">
+					<label>
+						URL
+						<input
+							name="url"
+							type="url"
+							bind:value={urlValue}
+							placeholder="https://example.com/product"
+						/>
+						<span class="muted">Full URL required, including https://</span>
+					</label>
+					<label>
+						Title
+						<input
+							name="title"
+							required={!hasUrl}
+							placeholder={hasUrl
+								? "Optional — crawled from URL when left blank"
+								: "Ceramic mug from the corner shop"}
+						/>
+					</label>
+					<label>
+						Price
+						<input
+							name="price"
+							inputmode="decimal"
+							required={!hasUrl}
+							placeholder={hasUrl
+								? "Optional — crawled from URL when left blank"
+								: "29.99"}
+						/>
+					</label>
+					<label>
+						How to buy
+						<textarea
+							name="how_to_buy"
+							required={!hasUrl}
+							placeholder={hasUrl
+								? "Optional buying instructions"
+								: "Ask for the sage green one at Main Street Pottery"}
+						></textarea>
+					</label>
+					<label>
+						Notes
+						<textarea name="notes" placeholder="Optional notes for visitors"></textarea>
+					</label>
+					<button type="submit">{hasUrl ? "Add and crawl" : "Add item"}</button>
+				</div>
+			</form>
+		</div>
+	{/if}
 </section>
 
 <section class="panel stack">

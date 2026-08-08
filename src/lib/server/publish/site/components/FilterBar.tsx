@@ -9,9 +9,10 @@ export const FilterBar: FC<{ lists: Wishlist[] }> = ({ lists }) => (
     <label>
       List
       <select id="list-filter">
-        <option value="all">All lists</option>
-        {lists.map((list) => (
-          <option value={list.slug}>{list.name}</option>
+        {lists.map((list, index) => (
+          <option value={list.slug} selected={index === 0 || undefined}>
+            {list.name}
+          </option>
         ))}
       </select>
     </label>

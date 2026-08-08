@@ -22,6 +22,8 @@ Cut the busywork out of wishlist maintenance:
 - Support **multiple named lists** (different people, occasions, or “users”)
 - No authentication — the admin app is meant to run on localhost only
 - Lists **cannot be deleted** from the admin UI (only individual items can be removed)
+- Each list has an optional **description** editable on its manage page; on the published site it
+  appears above the filters as a speech bubble from 🤵🏼‍♂️ when that list is selected
 
 ### Items
 
@@ -67,7 +69,8 @@ Publishing:
 
 The public site includes:
 
-- **Filter by list** — show items for one list or all lists
+- **Filter by list** — one list shown at a time (defaults to the first list); switch via the
+  dropdown or `?list=<slug>` in the URL
 - **Filter by price tier** — `$`, `$$`, `$$$`, `$$$$`, or unpriced
 - Item cards with title, image, tier, outbound link (if any), how-to-buy text
   (if any), and notes

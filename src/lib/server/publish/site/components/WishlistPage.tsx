@@ -3,6 +3,7 @@ import type { PublishedAssets } from "$lib/server/publish/assets";
 import type { Wishlist, WishlistItemWithList } from "$lib/types";
 import { FilterBar } from "./FilterBar";
 import { ItemCard } from "./ItemCard";
+import { ListDescriptions } from "./ListDescriptions";
 
 export const WishlistPage: FC<{
   lists: Wishlist[];
@@ -25,6 +26,8 @@ export const WishlistPage: FC<{
           <p>Filter by list or price tier to find something faster.</p>
           <p class="hero-meta">Last updated {builtAt}</p>
         </header>
+
+        <ListDescriptions lists={lists} />
 
         <FilterBar lists={lists} />
 

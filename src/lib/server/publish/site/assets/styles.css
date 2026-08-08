@@ -50,6 +50,64 @@ body {
 	font-size: 0.92rem;
 }
 
+.list-descriptions {
+	margin-bottom: 1rem;
+}
+
+.list-descriptions[hidden] {
+	display: none;
+}
+
+.list-speech {
+	display: flex;
+	align-items: flex-end;
+	gap: 0.5rem;
+	margin: 0;
+}
+
+.list-speech[hidden] {
+	display: none;
+}
+
+.list-speech-emoji {
+	font-size: clamp(2rem, 6vw, 2.75rem);
+	line-height: 1;
+	flex-shrink: 0;
+	padding-bottom: 0.35rem;
+}
+
+.list-speech-bubble {
+	position: relative;
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+	padding: 0.85rem 1rem;
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: 1rem;
+	border-bottom-left-radius: 0.35rem;
+	box-shadow: var(--shadow);
+	color: var(--ink);
+}
+
+.list-speech-bubble::before {
+	content: "";
+	position: absolute;
+	left: -0.42rem;
+	bottom: 0.65rem;
+	width: 0.75rem;
+	height: 0.75rem;
+	background: var(--surface);
+	border-left: 1px solid var(--line);
+	border-bottom: 1px solid var(--line);
+	transform: rotate(45deg);
+}
+
+.list-speech-bubble p {
+	margin: 0;
+	white-space: pre-wrap;
+}
+
 .filters {
 	display: grid;
 	gap: 1rem;
