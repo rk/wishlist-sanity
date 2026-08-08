@@ -1,0 +1,32 @@
+node_modules
+
+# Output
+.output
+.vercel
+.netlify
+.wrangler
+/.svelte-kit
+/build
+
+# Publish / preview static site (deno task publish, publish:build)
+/dist/site/
+/dist
+
+# Local SQLite wishlist database
+/data/*.db
+/data/*.db-wal
+/data/*.db-shm
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.*
+!.env.example
+!.env.test
+
+# Vite
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*

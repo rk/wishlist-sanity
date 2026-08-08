@@ -1,0 +1,228 @@
+# Wishlist Sanity
+
+A localhost wishlist admin for people who hate the tedium of managing wishlists.
+Paste links, crawl Open Graph metadata and pricing, store everything in local
+SQLite, and publish a filterable static site over FTP.
+
+Built with **Deno** and **SvelteKit**. No auth — this is a local-only tool.
+
+## Product spec
+
+### Purpose
+
+Cut the busywork out of wishlist maintenance:
+
+1. Drop a link into the admin app
+2. The app crawls Open Graph metadata and attempts to detect price
+3. Everything is stored locally in SQLite
+4. A **Publish** action compiles a static site and uploads it via FTP
+
+### Lists
+
+- Support **multiple named lists** (different people, occasions, or “users”)
+- No authentication — the admin app is meant to run on localhost only
+
+### Items
+
+Each wishlist item is one of:
+
+| Type                 | Fields                                           | Behavior                                                                  |
+| -------------------- | ------------------------------------------------ | ------------------------------------------------------------------------- |
+| **URL item**         | URL (+ optional notes)                           | Crawls `og:title`, `og:description`, `og:image`, and common price signals |
+| **Instruction item** | Title + how-to-buy text (+ optional price/notes) | No URL required — for gifts bought in person, custom orders, etc.         |
+
+An item must have a URL **or** how-to-buy instructions (or both).
+
+Purchased items are hidden from the published site.
+
+### Price tiers
+
+Numeric price maps to a tier label:
+
+| Tier   | Price |
+| ------ | ----- |
+| `$`    | ≤ $25 |
+| `$$`   | ≤ $50 |
+| `$$$`  | ≤ $75 |
+| `$$$$` | > $75 |
+
+Price can be set manually when crawling fails or for instruction-only items.
+
+### Published static site
+
+Publishing:
+
+1. Reads all **unpurchased** items from SQLite
+2. Writes a self-contained static site to `dist/site/`
+3. Uploads the site via FTP using credentials from `.env`
+
+The public site includes:
+
+- **Filter by list** — show items for one list or all lists
+- **Filter by price tier** — `$`, `$$`, `$$$`, `$$$$`, or unpriced
+- Item cards with title, image, tier, outbound link (if any), how-to-buy text
+  (if any), and notes
+
+Search engines are blocked:
+
+- `<meta name="robots" content="noindex, nofollow">` on every page
+- `robots.txt` with `Disallow: /`
+
+### Data storage
+
+- SQLite database: `data/wishlist.db` (created automatically, gitignored)
+
+## Requirements
+
+- [Deno](https://deno.com/) **2.9+** (`deno --version`)
+
+## Setup
+
+```sh
+git clone <this-repo>
+cd wishlist-sanity
+deno install
+cp .env.example .env
+# Edit .env with your FTP credentials
+```
+
+## Development
+
+Start the localhost admin app:
+
+```sh
+deno task dev
+```
+
+Open the URL Vite prints (usually `http://localhost:5173`).
+
+Other tasks:
+
+```sh
+deno task build      # Build the SvelteKit app
+deno task preview    # Preview the built app
+deno task fmt        # Format code (including Svelte via Deno)
+deno task lint       # Lint TypeScript
+deno task check      # Svelte/TS type check
+```
+
+## Publish
+
+From the admin UI, use **Preview site** to open the generated static site in a new tab, or **Publish
+all lists** on the home page / **Publish site** on a list page to build and upload via FTP.
+
+Or from the CLI (requires `.env`):
+
+```sh
+deno task publish          # Build static site + FTP upload
+deno task publish:build    # Build static site only (output in dist/site/)
+```
+
+### FTP environment variables
+
+| Variable          | Description      | Default  |
+| ----------------- | ---------------- | -------- |
+| `FTP_HOST`        | FTP host         | required |
+| `FTP_PORT`        | FTP port         | `21`     |
+| `FTP_USER`        | FTP username     | required |
+| `FTP_PASSWORD`    | FTP password     | required |
+| `FTP_REMOTE_PATH` | Remote directory | `/`      |
+| `FTP_SECURE`      | Use FTPS         | `false`  |
+
+### Import extension environment variables
+
+| Variable               | Description                                      | Default                  |
+| ---------------------- | ------------------------------------------------ | ------------------------ |
+| `IMPORT_EXTENSION_ID`  | Extension ID from `brave://extensions`           | optional (see below)     |
+| `IMPORT_API_TOKEN`     | Bearer token the extension must send             | optional                 |
+| `IMPORT_API_ORIGIN`    | Shown in admin UI; default API URL for extension | `http://localhost:5173`  |
+
+When `IMPORT_EXTENSION_ID` is set, only that extension origin may call the import API. When unset, any `chrome-extension://` origin is allowed (convenient for first-time setup).
+
+## Import via browser extension
+
+Bulk import from **Amazon wishlists** and **Shop.app Saved** is extension-only. The admin app does not fetch Amazon or Shop URLs server-side, and Shop Saved has no public URL to paste.
+
+### Prerequisites
+
+1. Wishlist Sanity dev server running: `deno task dev`
+2. At least one list created in the admin UI
+3. [Brave](https://brave.com/) (or Chrome) with the extension loaded unpacked
+
+### Install the extension (Brave)
+
+1. Open `brave://extensions`
+2. Enable **Developer mode**
+3. Click **Load unpacked** and select the `extension/` folder in this repo
+4. Copy the extension **ID** shown on the card
+5. Add it to `.env` as `IMPORT_EXTENSION_ID=...` and restart `deno task dev`
+
+Optional: set `IMPORT_API_TOKEN` in `.env` and enter the same value in the extension **Settings** page.
+
+### Configure the extension
+
+1. Click the extension icon → **Settings** (or right-click the extension → Options)
+2. Set **API base URL** to your dev server (default `http://localhost:5173`)
+3. If you use `IMPORT_API_TOKEN`, paste the token there
+
+### Import flow
+
+**Quick save (context menu):** Right-click on an Amazon or Shop product page (or a product link) → **Save to Wishlist** → pick a list. The extension icon shows ✓ on success.
+
+**Bulk import (popup):**
+
+1. Open a supported page while logged in:
+   - Amazon wishlist (`/hz/wishlist/...` or legacy `/gp/registry/wishlist/...`) — public or private
+   - Shop.app **Saved** or collection views
+   - Optional: single Amazon or Shop product page
+2. Click the **Wishlist Sanity Import** extension icon
+3. Choose a **target list** from the dropdown (last choice is remembered)
+4. Confirm the detected item count, then click **Import to [list]**
+5. The popup shows how many items were imported vs skipped as duplicates
+
+Amazon wishlists scroll the page to load lazy-loaded items before extracting.
+
+### Supported pages
+
+| Page                         | Action                                      |
+| ---------------------------- | ------------------------------------------- |
+| Amazon wishlist (`/hz/wishlist/...`, `/gp/registry/wishlist/...`) | Import all visible items                    |
+| Shop.app Saved / collections | Import all visible product links            |
+| Amazon product page          | Import single item (popup or context menu)    |
+| Shop.app product page        | Import single item (popup or context menu)    |
+
+### Troubleshooting
+
+| Problem | Fix |
+| ------- | --- |
+| “Cannot reach Wishlist Sanity” | Start `deno task dev`; check API URL in extension settings |
+| CORS / origin rejected | Set `IMPORT_EXTENSION_ID` to match the ID in `brave://extensions` |
+| “Content script unavailable” | Reload the Amazon or Shop tab after installing the extension |
+| 401 Unauthorized | Set matching token in `.env` and extension settings |
+| Duplicate items skipped | Expected — import dedupes by list + URL |
+
+## Project layout
+
+```
+src/
+  lib/server/     # SQLite, crawl, publish, import API (server-only)
+  routes/         # SvelteKit admin UI + /api/lists import endpoints
+extension/        # Chrome MV3 import extension (load unpacked in Brave)
+data/             # Local SQLite (gitignored)
+dist/site/        # Generated static publish output (gitignored)
+scripts/          # CLI publish helpers
+```
+
+## Deno notes
+
+This project follows [deno.com/agents.md](https://deno.com/agents.md):
+
+- Dependencies live in `package.json`; Deno reads them via `deno install`
+- Tasks are defined in `deno.json`
+- `deno.lock` is committed for reproducible installs
+
+Optional: install Deno agent skills locally:
+
+```sh
+dx skills add denoland/skills --skill deno
+```

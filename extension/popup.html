@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Wishlist Sanity Import</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Wishlist Sanity</h1>
+      <p id="page-info" class="muted">Checking page…</p>
+
+      <label>
+        Target list
+        <select id="list-select" disabled>
+          <option value="">Loading lists…</option>
+        </select>
+      </label>
+
+      <p id="item-count" class="muted">0 items found</p>
+
+      <button id="import-btn" type="button" disabled>Import to list</button>
+      <p id="status" class="status" hidden></p>
+
+      <footer>
+        <a id="options-link" href="#">Settings</a>
+      </footer>
+    </main>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

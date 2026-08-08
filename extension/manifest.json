@@ -1,0 +1,59 @@
+{
+  "manifest_version": 3,
+  "name": "Wishlist Sanity Import",
+  "version": "1.0.0",
+  "description": "Import Amazon wishlists and Shop Saved items into Wishlist Sanity",
+  "permissions": ["storage", "activeTab", "contextMenus"],
+  "host_permissions": [
+    "http://localhost:5173/*",
+    "http://127.0.0.1:5173/*",
+    "https://*.amazon.com/*",
+    "https://*.amazon.co.uk/*",
+    "https://*.amazon.ca/*",
+    "https://*.amazon.de/*",
+    "https://*.amazon.fr/*",
+    "https://shop.app/*"
+  ],
+  "background": {
+    "service_worker": "service-worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Import to Wishlist Sanity"
+  },
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.amazon.com/hz/wishlist/*",
+        "https://*.amazon.co.uk/hz/wishlist/*",
+        "https://*.amazon.ca/hz/wishlist/*",
+        "https://*.amazon.de/hz/wishlist/*",
+        "https://*.amazon.fr/hz/wishlist/*",
+        "https://*.amazon.com/gp/registry/wishlist/*",
+        "https://*.amazon.co.uk/gp/registry/wishlist/*",
+        "https://*.amazon.ca/gp/registry/wishlist/*",
+        "https://*.amazon.de/gp/registry/wishlist/*",
+        "https://*.amazon.fr/gp/registry/wishlist/*",
+        "https://*.amazon.com/*/dp/*",
+        "https://*.amazon.com/gp/product/*",
+        "https://*.amazon.co.uk/*/dp/*",
+        "https://*.amazon.co.uk/gp/product/*",
+        "https://*.amazon.ca/*/dp/*",
+        "https://*.amazon.ca/gp/product/*",
+        "https://*.amazon.de/*/dp/*",
+        "https://*.amazon.de/gp/product/*",
+        "https://*.amazon.fr/*/dp/*",
+        "https://*.amazon.fr/gp/product/*"
+      ],
+      "js": ["content/amazon.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://shop.app/*"],
+      "js": ["content/shop.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

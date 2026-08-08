@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Wishlist Sanity Extension Settings</title>
+    <style>
+      body {
+        font: 14px/1.5 system-ui, sans-serif;
+        max-width: 32rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      label {
+        display: grid;
+        gap: 0.35rem;
+        margin-bottom: 1rem;
+      }
+      input {
+        padding: 0.5rem;
+        border: 1px solid #ccc;
+        border-radius: 0.5rem;
+      }
+      button {
+        padding: 0.5rem 1rem;
+        border: 0;
+        border-radius: 999px;
+        background: #0f5f55;
+        color: white;
+        cursor: pointer;
+      }
+      #saved {
+        color: #0f5f55;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Extension settings</h1>
+    <p>Connect to your local Wishlist Sanity app (<code>deno task dev</code>).</p>
+
+    <label>
+      API base URL
+      <input id="apiBaseUrl" type="url" placeholder="http://localhost:5173" />
+    </label>
+
+    <label>
+      API token (optional)
+      <input id="apiToken" type="password" placeholder="Matches IMPORT_API_TOKEN in .env" />
+    </label>
+
+    <button id="save" type="button">Save</button>
+    <p id="saved" hidden>Saved.</p>
+
+    <script src="options.js"></script>
+  </body>
+</html>
