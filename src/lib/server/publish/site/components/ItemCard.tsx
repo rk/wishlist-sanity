@@ -1,11 +1,12 @@
 import type { FC } from "hono/jsx";
-import { tierLabel } from "$lib/server/pricing";
+import { displayPriceTier, tierLabel } from "$lib/pricing";
 import type { WishlistItemWithList } from "$lib/types";
 
 export const ItemCard: FC<{ item: WishlistItemWithList }> = ({ item }) => {
-  const tier = item.price_tier ?? "unpriced";
+  const derivedTier = displayPriceTier(item.price);
+  const tier = derivedTier ?? "unpriced";
   const priceText = item.price != null
-    ? `$${item.price.toFixed(2)} · ${tierLabel(item.price_tier)}`
+    ? `$${item.price.toFixed(2)} · ${tierLabel(derivedTier)}`
     : "Unpriced";
 
   return (
@@ -44,7 +45,7 @@ export const ItemCard: FC<{ item: WishlistItemWithList }> = ({ item }) => {
               target="_blank"
               rel="noopener noreferrer"
             >
-              Open Link
+              Open ➚
             </a>
           )}
           <button
@@ -53,7 +54,7 @@ export const ItemCard: FC<{ item: WishlistItemWithList }> = ({ item }) => {
             data-item-id={String(item.id)}
             data-item-title={item.title}
           >
-            I Bought This
+            Bought It!
           </button>
         </div>
       </div>

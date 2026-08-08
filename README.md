@@ -21,6 +21,7 @@ Cut the busywork out of wishlist maintenance:
 
 - Support **multiple named lists** (different people, occasions, or “users”)
 - No authentication — the admin app is meant to run on localhost only
+- Lists **cannot be deleted** from the admin UI (only individual items can be removed)
 
 ### Items
 
@@ -28,8 +29,12 @@ Each wishlist item is one of:
 
 | Type                 | Fields                                           | Behavior                                                                  |
 | -------------------- | ------------------------------------------------ | ------------------------------------------------------------------------- |
-| **URL item**         | URL (+ optional notes)                           | Crawls `og:title`, `og:description`, `og:image`, and common price signals |
+| **URL item**         | Full URL (+ optional notes)                      | Crawls `og:title`, `og:description`, `og:image`, and common price signals |
 | **Instruction item** | Title + how-to-buy text (+ optional price/notes) | No URL required — for gifts bought in person, custom orders, etc.         |
+
+**Add item form:** paste a **full URL** (including `https://`) **or** leave the URL blank and fill in title, price, and how-to-buy. With a URL, only the link is required; other fields are optional. Without a URL, title, price, and how-to-buy are all required. The URL field uses `type=url` so the browser validates a complete URL.
+
+**Refresh from URL** (URL items only) re-crawls metadata and merges into the existing row: custom title and description are kept; price updates when the crawl finds one; the image is only replaced when the crawl returns a non-empty image URL (an empty crawl result does not clear a stored image).
 
 An item must have a URL **or** how-to-buy instructions (or both).
 
@@ -48,12 +53,16 @@ Numeric price maps to a tier label:
 
 Price can be set manually when crawling fails or for instruction-only items.
 
+The `price_tier` column is still written on create, edit, and refresh, but **admin and published UIs derive the tier label from numeric `price` at display time** so breakpoint changes apply without a migration.
+
 ### Published static site
 
 Publishing:
 
 1. Reads all **unpurchased** items from SQLite
-2. Writes a self-contained static site to `dist/site/`
+2. Writes a self-contained static site to `dist/site/` (CSS/JS filenames include a CRC32
+   checksum for cache busting, e.g. `styles.fe507445.css`; stale hashed assets are removed
+   locally and on FTP before each publish)
 3. Uploads the site via FTP using credentials from `.env`
 
 The public site includes:
@@ -127,6 +136,7 @@ deno task preview    # Preview the built app
 deno task fmt        # Format code (including Svelte via Deno)
 deno task lint       # Lint TypeScript
 deno task check      # Svelte/TS type check
+deno task test       # Unit tests (pricing, search, refresh merge, add form)
 ```
 
 ## Publish

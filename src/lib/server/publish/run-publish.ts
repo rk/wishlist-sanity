@@ -46,7 +46,12 @@ export async function publishWishlists(
       const build = await buildStaticSite();
       log(`Built ${build.itemCount} item(s) → ${build.outputDir}`);
 
-      const upload = await publishSite(build.outputDir, log, client);
+      const upload = await publishSite(
+        build.outputDir,
+        log,
+        client,
+        build.keepFilenames,
+      );
 
       const ok = upload.status.ok;
       const message = ok

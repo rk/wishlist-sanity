@@ -1,7 +1,8 @@
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { priceToTier } from "$lib/server/pricing";
+import { priceToTier } from "$lib/pricing";
+import { mergeRefreshFromCrawl } from "$lib/refresh-item";
 import type {
   BulkImportResult,
   CrawlResult,
@@ -192,6 +193,7 @@ export function createItem(input: {
   crawl?: CrawlResult | null;
 }): WishlistItem {
   const price = input.price ?? input.crawl?.price ?? null;
+  // Stored for queries; admin UI and published site derive tier from price at display time.
   const priceTier = priceToTier(price);
 
   const result = getDb()
@@ -289,10 +291,6 @@ export function updateItem(
   return updated;
 }
 
-function isBlank(value: string | null | undefined): boolean {
-  return value == null || value.trim() === "";
-}
-
 export function refreshItemFromCrawl(
   id: number,
   crawl: CrawlResult,
@@ -302,15 +300,7 @@ export function refreshItemFromCrawl(
     throw new Error("Only URL items can be refreshed from crawl");
   }
 
-  const title = isBlank(existing.title) ? crawl.title ?? existing.title : existing.title;
-  const description = isBlank(existing.description)
-    ? crawl.description ?? existing.description
-    : existing.description;
-  const image_url = crawl.image_url ?? existing.image_url;
-  const price = crawl.price ?? existing.price;
-  const price_tier = crawl.price != null
-    ? priceToTier(crawl.price)
-    : existing.price_tier;
+  const merged = mergeRefreshFromCrawl(existing, crawl);
 
   getDb()
     .prepare(`
@@ -324,11 +314,11 @@ export function refreshItemFromCrawl(
 			WHERE id = ?
 		`)
     .run(
-      title,
-      description,
-      image_url,
-      price,
-      price_tier,
+      merged.title,
+      merged.description,
+      merged.image_url,
+      merged.price,
+      merged.price_tier,
       id,
     );
 

@@ -1,4 +1,5 @@
 import type { FC } from "hono/jsx";
+import type { PublishedAssets } from "$lib/server/publish/assets";
 import type { Wishlist, WishlistItemWithList } from "$lib/types";
 import { FilterBar } from "./FilterBar";
 import { ItemCard } from "./ItemCard";
@@ -7,14 +8,15 @@ export const WishlistPage: FC<{
   lists: Wishlist[];
   items: WishlistItemWithList[];
   builtAt: string;
-}> = ({ lists, items, builtAt }) => (
+  assets: PublishedAssets;
+}> = ({ lists, items, builtAt, assets }) => (
   <html lang="en">
     <head>
       <meta charset="utf-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1" />
       <meta name="robots" content="noindex, nofollow" />
       <title>Wishlist</title>
-      <link rel="stylesheet" href="./styles.css" />
+      <link rel="stylesheet" href={assets.styles} />
     </head>
     <body>
       <main class="page">
@@ -38,9 +40,9 @@ export const WishlistPage: FC<{
           )
           : <p class="empty">Nothing published yet.</p>}
       </main>
-      <script src="./filters.js"></script>
-      <script src="./purchase.js"></script>
-      <script src="./purchases-indicator.js"></script>
+      <script src={assets.filters}></script>
+      <script src={assets.purchase}></script>
+      <script src={assets.purchasesIndicator}></script>
     </body>
   </html>
 );

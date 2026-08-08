@@ -1,8 +1,10 @@
 import { error, fail } from "@sveltejs/kit";
+import { validateAddItemForm } from "$lib/add-item";
 import { crawlUrl, normalizeUrl } from "$lib/server/crawl";
 import {
   createItem,
   deleteItem,
+  getItemById,
   getWishlistBySlug,
   listItemsForWishlist,
   refreshItemFromCrawl,
@@ -37,8 +39,15 @@ export const actions: Actions = {
     const priceInput = String(data.get("price") ?? "").trim();
     const price = priceInput ? parsePrice(priceInput) : null;
 
-    if (priceInput && price == null) {
-      return fail(400, { addError: "Price must be a valid number." });
+    const validationError = validateAddItemForm({
+      title,
+      rawUrl,
+      howToBuy,
+      priceInput,
+      price,
+    });
+    if (validationError) {
+      return fail(400, { addError: validationError });
     }
 
     try {
@@ -56,20 +65,6 @@ export const actions: Actions = {
           crawl,
         });
       } else {
-        if (!title) {
-          return fail(400, { addError: "Title is required without a URL." });
-        }
-
-        if (price == null) {
-          return fail(400, { addError: "Price is required without a URL." });
-        }
-
-        if (!howToBuy) {
-          return fail(400, {
-            addError: "How-to-buy instructions are required without a URL.",
-          });
-        }
-
         createItem({
           listId: list.id,
           title,
@@ -127,6 +122,15 @@ export const actions: Actions = {
 
     const data = await request.formData();
     const itemId = Number(data.get("item_id"));
+    if (!Number.isInteger(itemId) || itemId < 1) {
+      return fail(400, { deleteError: "Invalid item." });
+    }
+
+    const item = getItemById(itemId);
+    if (!item || item.list_id !== list.id) {
+      return fail(404, { deleteError: "Item not found." });
+    }
+
     deleteItem(itemId);
     return { deleteSuccess: true };
   },

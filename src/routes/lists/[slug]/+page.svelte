@@ -2,6 +2,7 @@
 import { enhance } from "$app/forms";
 import FtpPublishDialog from "$lib/components/FtpPublishDialog.svelte";
 import { buildItemSearchMatcher } from "$lib/item-search";
+import { displayPriceTier } from "$lib/pricing";
 import { startPublishStream } from "$lib/publish-client";
 import type { PublishDialogState } from "$lib/publish-stream";
 
@@ -15,6 +16,23 @@ let itemSearch = $derived(buildItemSearchMatcher(searchQuery));
 let visibleItems = $derived(
   data.items.filter((item) => itemSearch(item.title)),
 );
+let listFlash = $derived.by(() => {
+  if (form?.addSuccess) return { kind: "ok" as const, text: "Item added." };
+  if (form?.addError) return { kind: "error" as const, text: form.addError };
+  if (form?.refreshSuccess) {
+    return { kind: "ok" as const, text: "Item refreshed from URL." };
+  }
+  if (form?.refreshError) {
+    return { kind: "error" as const, text: form.refreshError };
+  }
+  if (form?.deleteSuccess) {
+    return { kind: "ok" as const, text: "Item deleted." };
+  }
+  if (form?.deleteError) {
+    return { kind: "error" as const, text: form.deleteError };
+  }
+  return null;
+});
 
 function startPublish() {
   if (publishState?.running) return;
@@ -43,20 +61,8 @@ function closePublishDialog() {
 		<p class="muted">{data.list.description}</p>
 	{/if}
 
-	{#if form?.addSuccess}
-		<p class="flash">Item added.</p>
-	{/if}
-	{#if form?.addError}
-		<p class="flash error">{form.addError}</p>
-	{/if}
-	{#if form?.refreshSuccess}
-		<p class="flash">Item refreshed from URL.</p>
-	{/if}
-	{#if form?.refreshError}
-		<p class="flash error">{form.refreshError}</p>
-	{/if}
-	{#if form?.deleteSuccess}
-		<p class="flash">Item deleted.</p>
+	{#if listFlash}
+		<p class="flash" class:error={listFlash.kind === "error"}>{listFlash.text}</p>
 	{/if}
 </section>
 
@@ -76,6 +82,7 @@ function closePublishDialog() {
 					bind:value={urlValue}
 					placeholder="https://example.com/product"
 				/>
+				<span class="muted">Full URL required, including https://</span>
 			</label>
       <label>
 				Title
@@ -129,7 +136,6 @@ function closePublishDialog() {
 						type="search"
 						bind:value={searchQuery}
 						placeholder="Filter by title"
-						aria-label="Filter items by title"
 					/>
 				</label>
 			</div>
@@ -164,6 +170,7 @@ function closePublishDialog() {
 			</thead>
 			<tbody>
 				{#each visibleItems as item (item.id)}
+					{@const priceTier = displayPriceTier(item.price)}
 					<tr>
 						<td>
 							<strong>{item.title}</strong>
@@ -180,8 +187,8 @@ function closePublishDialog() {
 							{/if}
 						</td>
 						<td>
-							{#if item.price_tier}
-								<span class="pill">{item.price_tier}</span>
+							{#if priceTier}
+								<span class="pill">{priceTier}</span>
 							{:else}
 								<span class="pill muted-pill">Unpriced</span>
 							{/if}

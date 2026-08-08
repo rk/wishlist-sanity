@@ -1,6 +1,7 @@
 import { mkdirSync, readdirSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { getEnv } from "$lib/server/env";
+import { isStalePublishedAsset } from "$lib/server/publish/assets";
 import type { PublishStatus } from "$lib/types";
 import { Client, FTPError } from "basic-ftp";
 
@@ -175,11 +176,39 @@ export async function downloadRemoteFile(
   }
 }
 
+async function removeStaleRemoteAssets(
+  client: Client,
+  keepFilenames: Set<string>,
+  log: (line: string) => void,
+): Promise<number> {
+  const entries = await client.list();
+  let removed = 0;
+
+  for (const entry of entries) {
+    if (entry.type !== 1) continue;
+    if (!isStalePublishedAsset(entry.name, keepFilenames)) continue;
+
+    await client.remove(entry.name);
+    log(`  ✕ ${entry.name}`);
+    removed++;
+  }
+
+  return removed;
+}
+
 async function uploadDirectoryWithClient(
   client: Client,
   localDir: string,
   log: (line: string) => void,
+  keepFilenames?: Set<string>,
 ): Promise<number> {
+  if (keepFilenames) {
+    const removed = await removeStaleRemoteAssets(client, keepFilenames, log);
+    if (removed > 0) {
+      log(`Removed ${removed} stale remote asset file(s).`);
+    }
+  }
+
   const files = walkFiles(localDir);
   log(`Uploading ${files.length} file(s) from ${localDir}...`);
 
@@ -202,15 +231,21 @@ async function uploadDirectory(
   config: FtpConfig,
   log: (line: string) => void,
   existingClient?: Client,
+  keepFilenames?: Set<string>,
 ): Promise<number> {
   if (existingClient) {
-    return uploadDirectoryWithClient(existingClient, localDir, log);
+    return uploadDirectoryWithClient(
+      existingClient,
+      localDir,
+      log,
+      keepFilenames,
+    );
   }
 
   const client = await connectFtp(config, log);
 
   try {
-    return await uploadDirectoryWithClient(client, localDir, log);
+    return await uploadDirectoryWithClient(client, localDir, log, keepFilenames);
   } finally {
     await client.close();
     log("FTP connection closed.");
@@ -243,6 +278,7 @@ export async function publishSite(
   localDir: string,
   onLog?: (line: string) => void,
   existingClient?: Client,
+  keepFilenames?: Set<string>,
 ): Promise<{ uploadedFiles: number; status: PublishStatus }> {
   const lines: string[] = [];
   const log = (line: string) => {
@@ -270,6 +306,7 @@ export async function publishSite(
       config,
       log,
       existingClient,
+      keepFilenames,
     );
     const summary = `Uploaded ${uploadedFiles} file(s) to ${config.host}${config.remotePath}`;
 
