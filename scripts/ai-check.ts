@@ -10,7 +10,10 @@ if (!isOllamaEnabled()) {
 }
 
 console.log(`Host: ${status.host}`);
-console.log(`Model: ${status.model}`);
+console.log(`Preferred model (OLLAMA_MODEL): ${status.model}`);
+if (status.resolvedModel && status.resolvedModel !== status.model) {
+  console.log(`Using installed model: ${status.resolvedModel}`);
+}
 
 if (!status.available) {
   console.error("Ollama is not reachable. Install from https://ollama.com and start the app.");
@@ -24,4 +27,8 @@ if (!status.modelPresent) {
   Deno.exit(1);
 }
 
-console.log("Configured model is installed.");
+console.log(
+  status.resolvedModel
+    ? `Model ready: ${status.resolvedModel}`
+    : "Configured model is installed.",
+);

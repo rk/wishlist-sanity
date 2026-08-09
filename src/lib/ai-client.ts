@@ -10,6 +10,7 @@ export interface AiStatusResponse {
   enabled: boolean;
   host: string;
   model: string;
+  resolvedModel: string | null;
   available: boolean;
   modelPresent: boolean;
   models: string[];

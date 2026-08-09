@@ -11,9 +11,11 @@ import type { AiChange } from "$lib/types";
 let {
   listSlug,
   ready,
+  preferredModel,
 }: {
   listSlug: string;
   ready: boolean;
+  preferredModel: string;
 } = $props();
 
 let instruction = $state("");
@@ -106,7 +108,7 @@ function describeChange(change: AiChange): string {
     <p class="flash error">
       Ollama is unavailable. Install it from
       <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer">ollama.com</a>,
-      run <code>ollama pull ministral-3:8b</code>, and check the home page status panel.
+      set <code>OLLAMA_MODEL</code> in <code>.env</code> (currently <code>{preferredModel}</code>), pull a Ministral model, and check the home page status panel.
     </p>
   {:else}
     <label>

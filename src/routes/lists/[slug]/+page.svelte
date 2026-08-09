@@ -171,7 +171,11 @@ function closePublishDialog() {
 	{/if}
 </section>
 
-<AiInstructionPanel listSlug={data.list.slug} ready={data.ollama.ready} />
+<AiInstructionPanel
+  listSlug={data.list.slug}
+  ready={data.ollama.ready}
+  preferredModel={data.ollama.model}
+/>
 
 <section class="panel stack">
 	<div class="list-items-header">

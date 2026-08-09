@@ -27,13 +27,21 @@ export async function assertOllamaReady(): Promise<void> {
     );
   }
 
-  if (!status.modelPresent) {
+  if (!status.modelPresent || !status.resolvedModel) {
     throw new Error(
-      `Model "${status.model}" is not installed. Run: ollama pull ${status.model}`,
+      `Model "${status.model}" is not installed. Set OLLAMA_MODEL in .env to your exact tag, or pull a Ministral model (for example: ollama pull ${status.model}).`,
     );
   }
 }
 
+/** Preferred tag from .env (`OLLAMA_MODEL`). */
 export function getConfiguredModel(): string {
   return getOllamaModel();
+}
+
+/** Installed tag to pass to Ollama chat (exact env match or Ministral fallback). */
+export async function resolveModelForChat(): Promise<string> {
+  const status = await detectOllama();
+  await assertOllamaReady();
+  return status.resolvedModel!;
 }

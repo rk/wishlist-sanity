@@ -180,7 +180,7 @@ deno task ai:check         # Verify local Ollama connectivity and model install
 | Variable         | Description                         | Default                    |
 | ---------------- | ----------------------------------- | -------------------------- |
 | `OLLAMA_HOST`    | Ollama API base URL                 | `http://127.0.0.1:11434`   |
-| `OLLAMA_MODEL`   | Model tag for chat / tool calls     | `ministral-3:8b`           |
+| `OLLAMA_MODEL`   | Exact model tag to prefer for chat / tools; falls back to any installed `ministral:*` variant | `ministral-3:8b` |
 | `OLLAMA_ENABLED` | Set to `false` to disable AI features | `true`                   |
 
 When `IMPORT_EXTENSION_ID` is set, only that extension origin may call the import API. When unset, any `chrome-extension://` origin is allowed (convenient for first-time setup).
@@ -192,7 +192,7 @@ Optional local LLM support for short admin instructions — not a chat UI. You g
 ### Setup
 
 1. Install [Ollama](https://ollama.com/download)
-2. Pull the configured model: `ollama pull ministral-3:8b` (or set `OLLAMA_MODEL` to another tag)
+2. Set `OLLAMA_MODEL` in `.env` to your exact tag (for example `ministral-3:3b`), then pull it: `ollama pull ministral-3:3b`. If that exact tag is missing, any installed `ministral:*` model is used instead.
 3. Use Ollama **0.13.4+** for reliable Ministral tool calling
 4. Start the admin app: `deno task dev` — the home page shows Ollama status
 

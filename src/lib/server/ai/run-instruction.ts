@@ -1,7 +1,7 @@
 import type { Message, ToolCall } from "ollama";
 import {
   assertOllamaReady,
-  getConfiguredModel,
+  resolveModelForChat,
   getOllamaClient,
 } from "$lib/server/ai/client";
 import {
@@ -70,7 +70,7 @@ export async function runInstruction(input: {
   ];
 
   const client = getOllamaClient();
-  const model = getConfiguredModel();
+  const model = await resolveModelForChat();
   let summary = "";
 
   for (let round = 0; round < MAX_TOOL_ROUNDS; round += 1) {

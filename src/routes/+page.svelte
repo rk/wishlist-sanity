@@ -87,8 +87,11 @@ function closePublishDialog() {
       <dd><code>{data.ollama.host}</code></dd>
     </div>
     <div>
-      <dt>Model</dt>
+      <dt>Model (<code>OLLAMA_MODEL</code>)</dt>
       <dd><code>{data.ollama.model}</code></dd>
+      {#if data.ollama.resolvedModel && data.ollama.resolvedModel !== data.ollama.model}
+        <dd class="muted">Using installed: <code>{data.ollama.resolvedModel}</code></dd>
+      {/if}
     </div>
     <div>
       <dt>Status</dt>
@@ -100,7 +103,10 @@ function closePublishDialog() {
         {:else if !data.ollama.available}
           <span class="flash error">Not running — start Ollama</span>
         {:else}
-          <span class="flash error">Run <code>ollama pull {data.ollama.model}</code></span>
+          <span class="flash error">
+            Pull <code>{data.ollama.model}</code> or any Ministral model (for example
+            <code>ollama pull ministral-3:3b</code>)
+          </span>
         {/if}
       </dd>
     </div>

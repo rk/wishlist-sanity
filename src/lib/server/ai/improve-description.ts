@@ -1,7 +1,7 @@
 import type { Message } from "ollama";
 import {
   assertOllamaReady,
-  getConfiguredModel,
+  resolveModelForChat,
   getOllamaClient,
 } from "$lib/server/ai/client";
 import { getItemById } from "$lib/server/db";
@@ -29,7 +29,7 @@ export async function improveItemDescription(itemId: number): Promise<string> {
   };
 
   const response = await getOllamaClient().chat({
-    model: getConfiguredModel(),
+    model: await resolveModelForChat(),
     messages: [message],
     stream: false,
   });

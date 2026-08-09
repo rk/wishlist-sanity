@@ -8,6 +8,7 @@ export function getOllamaHost(): string {
 }
 
 export function getOllamaModel(): string {
+  // Exact tag from .env; see resolveInstalledModel() for Ministral fallbacks.
   return getEnv("OLLAMA_MODEL")?.trim() || DEFAULT_MODEL;
 }
 
