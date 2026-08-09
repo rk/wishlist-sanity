@@ -62,11 +62,14 @@ export async function rollbackAiPlan(planId: string): Promise<{ restored: number
   return readJson<{ restored: number }>(response);
 }
 
-export async function improveDescription(itemId: number): Promise<string> {
+export async function improveDescription(
+  itemId: number,
+  imageBase64?: string | null,
+): Promise<string> {
   const response = await fetch("/api/ai/improve-description", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ itemId }),
+    body: JSON.stringify({ itemId, imageBase64: imageBase64 ?? undefined }),
   });
   const payload = await readJson<{ suggestedDescription: string }>(response);
   return payload.suggestedDescription;

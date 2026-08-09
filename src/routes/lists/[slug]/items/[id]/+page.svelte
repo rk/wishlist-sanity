@@ -1,11 +1,13 @@
 <script lang="ts">
 import { enhance } from "$app/forms";
 import { improveDescription } from "$lib/ai-client";
+import { imageElementToBase64 } from "$lib/image-base64";
 
 let { data, form } = $props();
 let descriptionValue = $state("");
 let improving = $state(false);
 let improveError = $state<string | null>(null);
+let previewImage = $state<HTMLImageElement | null>(null);
 
 $effect(() => {
   descriptionValue = data.item.description ?? "";
@@ -18,7 +20,10 @@ async function improveDescriptionText() {
   improveError = null;
 
   try {
-    descriptionValue = await improveDescription(data.item.id);
+    const imageBase64 = data.item.image_url
+      ? await imageElementToBase64(previewImage, data.item.image_url)
+      : null;
+    descriptionValue = await improveDescription(data.item.id, imageBase64);
   } catch (error) {
     improveError = error instanceof Error ? error.message : "Could not improve description.";
   } finally {
@@ -79,7 +84,12 @@ async function improveDescriptionText() {
 				Description
 				<textarea name="description" bind:value={descriptionValue}></textarea>
 				{#if data.item.image_url}
-					<img class="item-preview-image" src={data.item.image_url} alt="" />
+					<img
+						bind:this={previewImage}
+						class="item-preview-image"
+						src={data.item.image_url}
+						alt=""
+					/>
 				{/if}
 				<div class="inline-actions">
 					<button
@@ -92,6 +102,8 @@ async function improveDescriptionText() {
 					</button>
 					{#if !data.ollama.ready}
 						<span class="muted">Ollama unavailable — see home page setup.</span>
+					{:else}
+						<span class="muted">Terse product summary from title, text, and preview image.</span>
 					{/if}
 				</div>
 			</label>

@@ -205,7 +205,7 @@ deno task ai:check
 ### Features
 
 - **List page — Quick instruction:** e.g. “promote all tea things”, “demote expensive items”. The model chains tools (`search_items`, `propose_weight_changes`, etc.) and shows a preview before anything is saved.
-- **Item edit page — Improve description:** rewrites the visitor-facing description from title, notes, existing text, and product image (when `image_url` is set). You still click **Save changes** to persist, or revert the textarea manually.
+- **Item edit page — Improve description:** rewrites the description into a terse plain-language product summary from title, notes, existing text, and the preview image already loaded in your browser
 
 Search tools understand the same query syntax as the list filter: fuzzy text, `tier:$$`, and `NOT` exclusions.
 
@@ -217,7 +217,7 @@ Search tools understand the same query syntax as the list filter: fuzzy text, `t
 | “Run `ollama pull …`” | Pull the model named in `OLLAMA_MODEL` |
 | Tool calling errors | Upgrade Ollama to 0.13.4+; try `abb-decide/ministral-3-tools` as a fallback model |
 | Undo missing after restart | Plans are in-memory for localhost use — undo is session-local |
-| Improve description fails on image | Ollama needs base64 image bytes, not a URL; the server fetches `image_url` first. If fetch fails, it falls back to title/text only |
+| Improve description fails on image | The browser sends preview image bytes to Ollama; if the preview cannot be read, it falls back to title/text only |
 
 ## Import via browser extension
 

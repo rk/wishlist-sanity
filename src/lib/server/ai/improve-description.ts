@@ -4,10 +4,54 @@ import {
   resolveModelForChat,
   getOllamaClient,
 } from "$lib/server/ai/client";
-import { imageUrlForOllama } from "$lib/server/ai/image-for-ollama";
 import { getItemById } from "$lib/server/db";
 
-export async function improveItemDescription(itemId: number): Promise<string> {
+const BASE64_PATTERN = /^[A-Za-z0-9+/]+={0,2}$/;
+const MAX_IMAGE_BASE64_LENGTH = 6_000_000;
+
+export function normalizeClientImageBase64(input: string | undefined): string | null {
+  if (!input?.trim()) {
+    return null;
+  }
+
+  const trimmed = input.trim();
+  if (trimmed.startsWith("data:")) {
+    const commaIndex = trimmed.indexOf(",");
+    if (commaIndex === -1) {
+      return null;
+    }
+    return normalizeClientImageBase64(trimmed.slice(commaIndex + 1));
+  }
+
+  if (trimmed.length > MAX_IMAGE_BASE64_LENGTH || !BASE64_PATTERN.test(trimmed)) {
+    return null;
+  }
+
+  return trimmed;
+}
+
+export function buildImproveDescriptionPrompt(input: {
+  title: string;
+  description: string | null;
+  notes: string | null;
+  hasImage: boolean;
+}): string {
+  return [
+    "Write a terse plain-language product description in one or two short sentences.",
+    "State what the product is in clear, readable terms — not marketing copy, not gift-guide tone.",
+    "Make it more intelligible than a typical scraped marketplace title (especially Amazon).",
+    "Do not mention prices, shipping, or how to buy.",
+    `Title: ${input.title}`,
+    input.description ? `Current description: ${input.description}` : "",
+    input.notes ? `Notes: ${input.notes}` : "",
+    input.hasImage ? "" : "No product image was provided; use title and text only.",
+  ].filter(Boolean).join("\n");
+}
+
+export async function improveItemDescription(
+  itemId: number,
+  imageBase64?: string,
+): Promise<string> {
   await assertOllamaReady();
 
   const item = getItemById(itemId);
@@ -15,25 +59,19 @@ export async function improveItemDescription(itemId: number): Promise<string> {
     throw new Error("Item not found.");
   }
 
-  const imageBase64 = item.image_url
-    ? await imageUrlForOllama(item.image_url)
-    : null;
+  const normalizedImage = normalizeClientImageBase64(imageBase64);
 
-  const prompt = [
-    "Write a concise, friendly wishlist description for visitors.",
-    "Use one or two sentences. Do not mention prices or purchasing steps.",
-    `Title: ${item.title}`,
-    item.description ? `Current description: ${item.description}` : "",
-    item.notes ? `Notes: ${item.notes}` : "",
-    item.image_url && !imageBase64
-      ? "Product image URL was unavailable; use title and text only."
-      : "",
-  ].filter(Boolean).join("\n");
+  const prompt = buildImproveDescriptionPrompt({
+    title: item.title,
+    description: item.description,
+    notes: item.notes,
+    hasImage: Boolean(normalizedImage),
+  });
 
   const message: Message = {
     role: "user",
     content: prompt,
-    ...(imageBase64 ? { images: [imageBase64] } : {}),
+    ...(normalizedImage ? { images: [normalizedImage] } : {}),
   };
 
   const response = await getOllamaClient().chat({
