@@ -217,6 +217,7 @@ Search tools understand the same query syntax as the list filter: fuzzy text, `t
 | “Run `ollama pull …`” | Pull the model named in `OLLAMA_MODEL` |
 | Tool calling errors | Upgrade Ollama to 0.13.4+; try `abb-decide/ministral-3-tools` as a fallback model |
 | Undo missing after restart | Plans are in-memory for localhost use — undo is session-local |
+| Improve description fails on image | Ollama needs base64 image bytes, not a URL; the server fetches `image_url` first. If fetch fails, it falls back to title/text only |
 
 ## Import via browser extension
 
