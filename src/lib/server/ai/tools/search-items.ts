@@ -16,7 +16,7 @@ export const searchItemsToolDefinition = {
         query: {
           type: "string",
           description:
-            'Search query. Examples: "tea", "tier:$$ tea NOT mug", "tier:unpriced"',
+            'Search query. Space-separated words match together (AND). Alternatives use OR or | (e.g. "dice OR rpg", "tea|mug"). Also supports tier:$$ and NOT exclusions.',
         },
         include_purchased: {
           type: "boolean",

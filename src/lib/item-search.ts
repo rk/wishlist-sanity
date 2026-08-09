@@ -71,17 +71,44 @@ function searchableText(fields: ItemSearchFields): string {
     .join(" ");
 }
 
-function textMatchesFields(
-  fields: ItemSearchFields,
-  term: string,
-): boolean {
-  const tokens = term.trim().split(/\s+/).filter(Boolean);
+const STOP_WORDS = new Set(["a", "an", "and", "all", "the", "to"]);
+
+function splitOrAlternatives(text: string): string[] {
+  return text
+    .split(/\bor\b|\|/i)
+    .map((segment) => segment.trim())
+    .filter(Boolean);
+}
+
+function segmentMatches(haystack: string, segment: string): boolean {
+  const tokens = segment
+    .split(/\s+/)
+    .filter((token) => token && !STOP_WORDS.has(token.toLowerCase()));
+
   if (tokens.length === 0) {
     return true;
   }
 
-  const haystack = searchableText(fields);
   return tokens.every((token) => buildTextMatcher(token)(haystack));
+}
+
+function textMatchesFields(
+  fields: ItemSearchFields,
+  term: string,
+): boolean {
+  const normalizedTerm = term.trim();
+  if (!normalizedTerm) {
+    return true;
+  }
+
+  const haystack = searchableText(fields);
+  const alternatives = splitOrAlternatives(normalizedTerm);
+
+  if (alternatives.length <= 1) {
+    return segmentMatches(haystack, normalizedTerm);
+  }
+
+  return alternatives.some((alternative) => segmentMatches(haystack, alternative));
 }
 
 function matchesTierFilter(

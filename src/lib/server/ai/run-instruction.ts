@@ -10,6 +10,7 @@ import {
   updatePlanSummary,
 } from "$lib/server/ai/plans";
 import { executeTool, toolDefinitions } from "$lib/server/ai/tools/registry";
+import { markdownToPlainText } from "$lib/plain-text";
 import type { AiPlan } from "$lib/types";
 
 const MAX_TOOL_ROUNDS = 5;
@@ -23,9 +24,12 @@ function buildSystemPrompt(input: {
     "You are a wishlist admin assistant.",
     `List: ${input.listName} (${input.listSlug}) with ${input.itemCount} items.`,
     "Use the provided tools to fulfill the user's instruction.",
-    "To promote items, propose negative weight deltas. To demote, use positive deltas.",
+    "Search: words joined by space are AND. Use OR between alternatives (e.g. dice OR rpg).",
+    "To promote items, use negative weight deltas or set weight to a lower number.",
+    "When the user says set weight to N, use propose_weight_changes mode set with value N.",
+    "When the user says promote or demote without a target weight, use mode delta.",
     "Search supports fuzzy text, tier:$ through tier:$$$$, tier:unpriced, and NOT exclusions.",
-    "Finish with a one-line summary of the proposed changes.",
+    "Reply in plain text only for your final summary. No markdown, bullets, or bold.",
   ].join(" ");
 }
 
@@ -98,6 +102,11 @@ export async function runInstruction(input: {
     summary = plan.changes.length > 0
       ? `Proposed ${plan.changes.length} change(s).`
       : "No changes proposed.";
+  }
+
+  summary = markdownToPlainText(summary);
+  if (plan.changes.length > 0 && !summary) {
+    summary = `Proposed ${plan.changes.length} change(s).`;
   }
 
   updatePlanSummary(plan.id, summary);

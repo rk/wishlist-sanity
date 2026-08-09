@@ -7,6 +7,7 @@ import {
   type AiPlanResponse,
 } from "$lib/ai-client";
 import type { AiChange } from "$lib/types";
+import { markdownToPlainText } from "$lib/plain-text";
 
 let {
   listSlug,
@@ -142,7 +143,7 @@ function describeChange(change: AiChange): string {
 
   {#if preview}
     <div class="stack">
-      <p>{preview.summary}</p>
+      <p class="ai-summary">{markdownToPlainText(preview.summary)}</p>
       {#if preview.changes.length === 0}
         <p class="muted">No changes proposed.</p>
       {:else}
@@ -176,3 +177,9 @@ function describeChange(change: AiChange): string {
     </div>
   {/if}
 </section>
+
+<style>
+  .ai-summary {
+    white-space: pre-wrap;
+  }
+</style>

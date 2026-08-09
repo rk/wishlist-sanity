@@ -103,3 +103,29 @@ Deno.test("itemMatchesQuery fuzzy-matches each word in text queries", () => {
   assertEquals(itemMatchesQuery(sampleItem, "ceramic mug"), true);
   assertEquals(itemMatchesQuery(sampleItem, "tea things"), false);
 });
+
+Deno.test("itemMatchesQuery supports OR between alternatives", () => {
+  const diceItem = {
+    title: "Metal Spinner Dice Set - Shop",
+    description: null,
+    notes: null,
+    price: 10,
+  };
+  const rpgItem = {
+    title: "DriveThruRPG $25 Gift Certificate/Account Deposit",
+    description: null,
+    notes: null,
+    price: 25,
+  };
+  const mugItem = {
+    title: "Ceramic tea mug",
+    description: null,
+    notes: null,
+    price: 30,
+  };
+
+  assertEquals(itemMatchesQuery(diceItem, "dice OR rpg"), true);
+  assertEquals(itemMatchesQuery(rpgItem, "dice or rpg"), true);
+  assertEquals(itemMatchesQuery({ title: "Bear Dice - Unique Revolver Dice Set", description: null, notes: null, price: null }, "dice|rpg"), true);
+  assertEquals(itemMatchesQuery(mugItem, "dice OR rpg"), false);
+});
