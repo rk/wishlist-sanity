@@ -2,7 +2,7 @@ import {
   bulkUpdateItemFields,
   getItemById,
 } from "$lib/server/db";
-import type { AiChange, AiPlan } from "$lib/types";
+import type { AiChange, AiPlan, AiToolCall } from "$lib/types";
 
 const PLAN_TTL_MS = 30 * 60 * 1000;
 
@@ -46,6 +46,8 @@ export function createPlan(input: {
     instruction: input.instruction,
     summary: input.summary ?? "",
     changes: [],
+    decisions: [],
+    toolCalls: [],
     createdAt: Date.now(),
     status: "pending",
   };
@@ -67,6 +69,25 @@ export function appendPlanChange(planId: string, change: AiChange): AiChange {
 
   upsertChange(plan.changes, change);
   return change;
+}
+
+export function appendPlanDecision(planId: string, decision: string): void {
+  const plan = getPlan(planId);
+  if (!plan || plan.status !== "pending") {
+    throw new Error("Plan is not available for decisions.");
+  }
+  const trimmed = decision.trim();
+  if (trimmed) {
+    plan.decisions.push(trimmed);
+  }
+}
+
+export function appendPlanToolCall(planId: string, toolCall: AiToolCall): void {
+  const plan = getPlan(planId);
+  if (!plan || plan.status !== "pending") {
+    throw new Error("Plan is not available for tool calls.");
+  }
+  plan.toolCalls.push(toolCall);
 }
 
 export function updatePlanSummary(planId: string, summary: string): void {
@@ -186,6 +207,8 @@ export function toPublicPlan(plan: StoredPlan): AiPlan {
     instruction: plan.instruction,
     summary: plan.summary,
     changes: plan.changes,
+    decisions: plan.decisions,
+    toolCalls: plan.toolCalls,
   };
 }
 

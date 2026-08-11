@@ -37,6 +37,8 @@ export const POST: RequestHandler = async ({ request }) => {
       planId: plan.id,
       summary: plan.summary,
       changes: plan.changes,
+      decisions: plan.decisions,
+      toolCalls: plan.toolCalls,
     });
   } catch (planError) {
     throw error(503, planError instanceof Error ? planError.message : "AI planning failed.");

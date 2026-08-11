@@ -7,7 +7,7 @@ import {
   type AiPlanResponse,
 } from "$lib/ai-client";
 import type { AiChange } from "$lib/types";
-import { markdownToPlainText } from "$lib/plain-text";
+import { markdownToHtml } from "$lib/plain-text";
 
 let {
   listSlug,
@@ -96,6 +96,28 @@ function describeChange(change: AiChange): string {
   }
   return `"${change.before ?? ""}" → "${change.after}"`;
 }
+
+function formatJson(value: unknown): string {
+  try {
+    return JSON.stringify(value, null, 2);
+  } catch {
+    return String(value);
+  }
+}
+
+function formatToolCallPayload(call: {
+  arguments: Record<string, unknown>;
+  result?: unknown;
+  error?: string;
+}): string {
+  const payload: Record<string, unknown> = { arguments: call.arguments };
+  if (call.error) {
+    payload.error = call.error;
+  } else if (call.result !== undefined) {
+    payload.result = call.result;
+  }
+  return formatJson(payload);
+}
 </script>
 
 <section class="panel stack ai-panel">
@@ -143,7 +165,7 @@ function describeChange(change: AiChange): string {
 
   {#if preview}
     <div class="stack">
-      <p class="ai-summary">{markdownToPlainText(preview.summary)}</p>
+      <div class="ai-summary">{@html markdownToHtml(preview.summary)}</div>
       {#if preview.changes.length === 0}
         <p class="muted">No changes proposed.</p>
       {:else}
@@ -166,6 +188,39 @@ function describeChange(change: AiChange): string {
           </tbody>
         </table>
       {/if}
+
+      <details class="ai-audit">
+        <summary>Audit trail</summary>
+        <div class="ai-audit-body stack">
+          {#if preview.decisions.length === 0 && preview.toolCalls.length === 0}
+            <p class="muted">No decisions or tool calls recorded.</p>
+          {:else}
+            {#if preview.decisions.length > 0}
+              <div class="stack">
+                <p class="muted ai-audit-label">Decisions</p>
+                <ul class="ai-decisions">
+                  {#each preview.decisions as decision, i (i)}
+                    <li class="muted">{@html markdownToHtml(decision)}</li>
+                  {/each}
+                </ul>
+              </div>
+            {/if}
+
+            {#if preview.toolCalls.length > 0}
+              <div class="stack">
+                <p class="muted ai-audit-label">Tool calls</p>
+                {#each preview.toolCalls as call, i (`${call.name}-${i}`)}
+                  <div class="ai-tool-call">
+                    <code>{call.name}</code>
+                    <pre>{formatToolCallPayload(call)}</pre>
+                  </div>
+                {/each}
+              </div>
+            {/if}
+          {/if}
+        </div>
+      </details>
+
       <div class="inline-actions">
         <button type="button" onclick={applyPreview} disabled={applying || preview.changes.length === 0}>
           {applying ? "Applying…" : "Apply"}
@@ -179,7 +234,83 @@ function describeChange(change: AiChange): string {
 </section>
 
 <style>
-  .ai-summary {
+  .ai-summary :global(p),
+  .ai-summary :global(ul),
+  .ai-decisions :global(p),
+  .ai-decisions :global(ul) {
+    margin: 0.35rem 0;
+  }
+
+  .ai-summary :global(p:first-child),
+  .ai-summary :global(ul:first-child),
+  .ai-decisions :global(p:first-child),
+  .ai-decisions :global(ul:first-child) {
+    margin-top: 0;
+  }
+
+  .ai-summary :global(p:last-child),
+  .ai-summary :global(ul:last-child),
+  .ai-decisions :global(p:last-child),
+  .ai-decisions :global(ul:last-child) {
+    margin-bottom: 0;
+  }
+
+  .ai-summary :global(code),
+  .ai-decisions :global(code),
+  .ai-tool-call code {
+    font-size: 0.9em;
+  }
+
+  .ai-audit {
+    border: 1px solid var(--line);
+    border-radius: 0.65rem;
+    background: rgba(255, 253, 249, 0.55);
+    padding: 0.55rem 0.75rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .ai-audit summary {
+    cursor: pointer;
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .ai-audit-body {
+    margin-top: 0.75rem;
+    gap: 0.75rem;
+  }
+
+  .ai-audit-label {
+    margin: 0;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .ai-decisions {
+    margin: 0;
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .ai-tool-call {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .ai-tool-call pre {
+    margin: 0;
+    padding: 0.55rem 0.65rem;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 0.45rem;
+    background: rgba(28, 23, 18, 0.04);
+    color: var(--ink);
+    font-size: 0.78rem;
+    line-height: 1.4;
     white-space: pre-wrap;
+    word-break: break-word;
   }
 </style>

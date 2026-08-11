@@ -84,10 +84,19 @@ export type AiChange =
     after: string;
   };
 
+export interface AiToolCall {
+  name: string;
+  arguments: Record<string, unknown>;
+  result?: unknown;
+  error?: string;
+}
+
 export interface AiPlan {
   id: string;
   listId: number;
   instruction: string;
   summary: string;
   changes: AiChange[];
+  decisions: string[];
+  toolCalls: AiToolCall[];
 }

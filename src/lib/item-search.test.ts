@@ -101,7 +101,7 @@ Deno.test("itemMatchesQuery combines tier, text, and NOT filters", () => {
 Deno.test("itemMatchesQuery fuzzy-matches each word in text queries", () => {
   assertEquals(itemMatchesQuery(sampleItem, "tea"), true);
   assertEquals(itemMatchesQuery(sampleItem, "ceramic mug"), true);
-  assertEquals(itemMatchesQuery(sampleItem, "tea things"), false);
+  assertEquals(itemMatchesQuery(sampleItem, "tea basket"), false);
 });
 
 Deno.test("itemMatchesQuery supports OR between alternatives", () => {
@@ -128,4 +128,41 @@ Deno.test("itemMatchesQuery supports OR between alternatives", () => {
   assertEquals(itemMatchesQuery(rpgItem, "dice or rpg"), true);
   assertEquals(itemMatchesQuery({ title: "Bear Dice - Unique Revolver Dice Set", description: null, notes: null, price: null }, "dice|rpg"), true);
   assertEquals(itemMatchesQuery(mugItem, "dice OR rpg"), false);
+});
+
+Deno.test("itemMatchesQuery ignores instructional noise from promote-style prompts", () => {
+  const diceItem = {
+    title: "Metal Spinner Dice Set - Shop",
+    description: null,
+    notes: null,
+    price: 10,
+  };
+  const rpgItem = {
+    title: "DriveThruRPG $25 Gift Certificate/Account Deposit",
+    description: null,
+    notes: null,
+    price: 25,
+  };
+  const mugItem = {
+    title: "Ceramic tea mug",
+    description: null,
+    notes: null,
+    price: 30,
+  };
+
+  const query = "Promote all dice or RPG things to -5";
+  assertEquals(itemMatchesQuery(diceItem, query), true);
+  assertEquals(itemMatchesQuery(rpgItem, query), true);
+  assertEquals(itemMatchesQuery(mugItem, query), false);
+});
+
+Deno.test("itemMatchesQuery does not fuzzy-match dice across unrelated titles", () => {
+  const rpgItem = {
+    title: "DriveThruRPG $25 Gift Certificate/Account Deposit",
+    description: null,
+    notes: null,
+    price: 25,
+  };
+  assertEquals(itemMatchesQuery(rpgItem, "dice"), false);
+  assertEquals(itemMatchesQuery(rpgItem, "rpg"), true);
 });

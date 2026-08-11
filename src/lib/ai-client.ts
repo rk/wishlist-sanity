@@ -1,9 +1,11 @@
-import type { AiChange } from "$lib/types";
+import type { AiChange, AiToolCall } from "$lib/types";
 
 export interface AiPlanResponse {
   planId: string;
   summary: string;
   changes: AiChange[];
+  decisions: string[];
+  toolCalls: AiToolCall[];
 }
 
 export interface AiStatusResponse {

@@ -7,7 +7,7 @@ export const proposeWeightChangesToolDefinition = {
   function: {
     name: "propose_weight_changes",
     description:
-      "Propose weight changes to reorder items. Lower weight appears first.",
+      'Propose weight changes to reorder items. Lower weight appears first. Use mode "set" when the user names a target weight (e.g. promote to -5 → mode set, value -5). Use mode "delta" only when adjusting relatively without a target (e.g. promote → delta -10).',
     parameters: {
       type: "object",
       required: ["item_ids", "mode", "value"],
@@ -15,16 +15,18 @@ export const proposeWeightChangesToolDefinition = {
         item_ids: {
           type: "array",
           items: { type: "integer" },
-          description: "Item ids to update",
+          description: "Item ids from search_items or list_items",
         },
         mode: {
           type: "string",
           enum: ["set", "delta"],
-          description: "Use set for absolute weight or delta to adjust by value",
+          description:
+            'set = absolute target weight; delta = add value to current weight. Prefer set when the user says "to N".',
         },
         value: {
           type: "integer",
-          description: "Target weight (set) or adjustment amount (delta)",
+          description:
+            "For set: the exact new weight (e.g. -5). For delta: the adjustment (e.g. -10).",
         },
       },
     },
@@ -71,6 +73,9 @@ export function executeProposeWeightChanges(
 
     const before = item.weight;
     const after = computeProposedWeight(before, mode, value);
+    if (before === after) {
+      continue;
+    }
 
     appendPlanChange(ctx.planId, {
       kind: "weight",

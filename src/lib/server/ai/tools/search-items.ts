@@ -7,16 +7,15 @@ export const searchItemsToolDefinition = {
   function: {
     name: "search_items",
     description:
-      "Find items in a list using fuzzy text, NOT exclusions, and tier: price filters.",
+      "Find items in the current wishlist using fuzzy text, NOT exclusions, and tier: price filters. Already scoped to the active list — do not pass a list id.",
     parameters: {
       type: "object",
-      required: ["list_id", "query"],
+      required: ["query"],
       properties: {
-        list_id: { type: "integer", description: "Wishlist id" },
         query: {
           type: "string",
           description:
-            'Search query. Space-separated words match together (AND). Alternatives use OR or | (e.g. "dice OR rpg", "tea|mug"). Also supports tier:$$ and NOT exclusions.',
+            'Search query. Prefer product keywords only (e.g. "dice OR rpg"). Space-separated words match together (AND). Alternatives use OR or |. Instructional words like promote/demote/things and bare numbers are ignored. Also supports tier:$$ and NOT exclusions.',
         },
         include_purchased: {
           type: "boolean",
@@ -31,7 +30,6 @@ export function executeSearchItems(
   args: Record<string, unknown>,
   ctx: ToolContext,
 ): { matches: { id: number; title: string; weight: number }[] } {
-  const listId = Number(args.list_id ?? ctx.listId);
   const query = String(args.query ?? "").trim();
   const includePurchased = Boolean(args.include_purchased);
 
@@ -39,7 +37,7 @@ export function executeSearchItems(
     throw new Error("search_items requires a non-empty query.");
   }
 
-  const matches = listItemsForWishlist(listId)
+  const matches = listItemsForWishlist(ctx.listId)
     .filter((item) => includePurchased || !item.purchased)
     .filter((item) =>
       itemMatchesQuery(
