@@ -7,6 +7,7 @@
   },
   "imports": {
     "hono": "npm:hono@^4",
+    "ollama": "npm:ollama@^0.6",
     "$lib/": "./src/lib/",
     "@std/assert": "jsr:@std/assert@1"
   },
@@ -16,6 +17,7 @@
     "preview": "deno run -A npm:vite preview",
     "publish": "deno run -A --env --sloppy-imports scripts/publish.ts",
     "publish:build": "deno run -A --sloppy-imports scripts/publish-build.ts",
+    "ai:check": "deno run -A --env --sloppy-imports scripts/ai-check.ts",
     "fmt": "deno fmt",
     "fmt:check": "deno fmt --check",
     "lint": "deno lint",

@@ -468,3 +468,41 @@ export function markItemsPurchased(
 
   return result;
 }
+
+export function bulkUpdateItemFields(
+  updates: { id: number; weight?: number; description?: string | null }[],
+): void {
+  if (updates.length === 0) return;
+
+  const database = getDb();
+  const updateWeight = database.prepare(`
+    UPDATE items SET weight = ?, updated_at = datetime('now') WHERE id = ?
+  `);
+  const updateDescription = database.prepare(`
+    UPDATE items SET description = ?, updated_at = datetime('now') WHERE id = ?
+  `);
+  const updateBoth = database.prepare(`
+    UPDATE items SET
+      weight = ?,
+      description = ?,
+      updated_at = datetime('now')
+    WHERE id = ?
+  `);
+
+  database.exec("BEGIN");
+  try {
+    for (const update of updates) {
+      if (update.weight !== undefined && update.description !== undefined) {
+        updateBoth.run(update.weight, update.description, update.id);
+      } else if (update.weight !== undefined) {
+        updateWeight.run(update.weight, update.id);
+      } else if (update.description !== undefined) {
+        updateDescription.run(update.description, update.id);
+      }
+    }
+    database.exec("COMMIT");
+  } catch (error) {
+    database.exec("ROLLBACK");
+    throw error;
+  }
+}

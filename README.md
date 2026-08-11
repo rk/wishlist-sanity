@@ -139,7 +139,7 @@ deno task preview    # Preview the built app
 deno task fmt        # Format code (including Svelte via Deno)
 deno task lint       # Lint TypeScript
 deno task check      # Svelte/TS type check
-deno task test       # Unit tests (pricing, search, refresh merge, add form)
+deno task test       # Unit tests (pricing, search, refresh merge, add form, AI plans)
 ```
 
 ## Publish
@@ -153,6 +153,7 @@ Or from the CLI (requires `.env`):
 ```sh
 deno task publish          # Build static site + FTP upload
 deno task publish:build    # Build static site only (output in dist/site/)
+deno task ai:check         # Verify local Ollama connectivity and model install
 ```
 
 ### FTP environment variables
@@ -174,7 +175,49 @@ deno task publish:build    # Build static site only (output in dist/site/)
 | `IMPORT_API_TOKEN`     | Bearer token the extension must send             | optional                 |
 | `IMPORT_API_ORIGIN`    | Shown in admin UI; default API URL for extension | `http://localhost:5173`  |
 
+### Ollama environment variables
+
+| Variable         | Description                         | Default                    |
+| ---------------- | ----------------------------------- | -------------------------- |
+| `OLLAMA_HOST`    | Ollama API base URL                 | `http://127.0.0.1:11434`   |
+| `OLLAMA_MODEL`   | Exact model tag to prefer for chat / tools; falls back to any installed `ministral:*` variant | `ministral-3:8b` |
+| `OLLAMA_ENABLED` | Set to `false` to disable AI features | `true`                   |
+
 When `IMPORT_EXTENSION_ID` is set, only that extension origin may call the import API. When unset, any `chrome-extension://` origin is allowed (convenient for first-time setup).
+
+## Local AI (Ollama)
+
+Optional local LLM support for short admin instructions — not a chat UI. You give one instruction, preview proposed changes, then **Apply** or **Discard**. **Undo** restores the previous values after an apply.
+
+### Setup
+
+1. Install [Ollama](https://ollama.com/download)
+2. Set `OLLAMA_MODEL` in `.env` to your exact tag (for example `ministral-3:3b`), then pull it: `ollama pull ministral-3:3b`. If that exact tag is missing, any installed `ministral:*` model is used instead.
+3. Use Ollama **0.13.4+** for reliable Ministral tool calling
+4. Start the admin app: `deno task dev` — the home page shows Ollama status
+
+Verify connectivity:
+
+```sh
+deno task ai:check
+```
+
+### Features
+
+- **List page — Quick instruction:** e.g. “promote all tea things”, “demote expensive items”. The model chains tools (`search_items`, `propose_weight_changes`, etc.) and shows a preview before anything is saved.
+- **Item edit page — Improve description:** rewrites the description into a terse plain-language product summary from title, notes, existing text, and the preview image already loaded in your browser
+
+Search tools understand the same query syntax as the list filter: fuzzy text, `tier:$$`, and `NOT` exclusions.
+
+### Troubleshooting
+
+| Problem | Fix |
+| ------- | --- |
+| Home page shows “Not running” | Start the Ollama app / daemon |
+| “Run `ollama pull …`” | Pull the model named in `OLLAMA_MODEL` |
+| Tool calling errors | Upgrade Ollama to 0.13.4+; try `abb-decide/ministral-3-tools` as a fallback model |
+| Undo missing after restart | Plans are in-memory for localhost use — undo is session-local |
+| Improve description fails on image | The browser sends preview image bytes to Ollama; if the preview cannot be read, it falls back to title/text only |
 
 ## Import via browser extension
 

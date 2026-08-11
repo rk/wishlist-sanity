@@ -67,3 +67,36 @@ export interface SyncPurchasesResult {
   skipped: number;
   errors: string[];
 }
+
+export type AiChange =
+  | {
+    kind: "weight";
+    itemId: number;
+    title: string;
+    before: number;
+    after: number;
+  }
+  | {
+    kind: "description";
+    itemId: number;
+    title: string;
+    before: string | null;
+    after: string;
+  };
+
+export interface AiToolCall {
+  name: string;
+  arguments: Record<string, unknown>;
+  result?: unknown;
+  error?: string;
+}
+
+export interface AiPlan {
+  id: string;
+  listId: number;
+  instruction: string;
+  summary: string;
+  changes: AiChange[];
+  decisions: string[];
+  toolCalls: AiToolCall[];
+}

@@ -1,17 +1,26 @@
 import { fail } from "@sveltejs/kit";
 import { createWishlist, listWishlists } from "$lib/server/db";
+import { detectOllama } from "$lib/server/ai/detect";
+import { isOllamaEnabled } from "$lib/server/ai/config";
 import { getEnv } from "$lib/server/env";
 import { syncPurchases } from "$lib/server/publish/sync-purchases";
 import { slugify } from "$lib/slug";
 import type { Actions, PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async () => {
+  const ollama = await detectOllama();
+
   return {
     lists: listWishlists(),
     extension: {
       apiOrigin: getEnv("IMPORT_API_ORIGIN") ?? "http://localhost:5173",
       extensionIdConfigured: Boolean(getEnv("IMPORT_EXTENSION_ID")),
       tokenConfigured: Boolean(getEnv("IMPORT_API_TOKEN")),
+    },
+    ollama: {
+      ...ollama,
+      enabled: isOllamaEnabled(),
+      ready: isOllamaEnabled() && ollama.available && ollama.modelPresent,
     },
   };
 };
